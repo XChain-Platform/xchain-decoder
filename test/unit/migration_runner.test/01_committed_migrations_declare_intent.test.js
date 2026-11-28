@@ -30,12 +30,11 @@ const Database = require('../../../src/db');
 const modeOf = Database.prototype.migrationMode.bind({});
 const scanOf = Database.prototype.destructiveAutoStatement.bind(Database.prototype);
 const splitOf = (raw) => Database.prototype.splitSqlStatements.call(Database.prototype, raw);
+const MIG_DIR = path.join(__dirname, '..', '..', '..', 'src', 'sql', 'migrations');
+let files = [];
+try { files = fs.readdirSync(MIG_DIR).filter(f => f.endsWith('.sql')); } catch (e) { /* none */ }
 
 describe('committed migrations declare intent @regression', function () {
-    const MIG_DIR = path.join(__dirname, '..', '..', '..', 'src', 'sql', 'migrations');
-    let files = [];
-    try { files = fs.readdirSync(MIG_DIR).filter(f => f.endsWith('.sql')); } catch (e) { /* none */ }
-
     it('migrations directory is present', function () {
         assert.ok(fs.existsSync(MIG_DIR), 'expected ' + MIG_DIR);
     });
@@ -44,7 +43,7 @@ describe('committed migrations declare intent @regression', function () {
         it(file + ': carries a runner-visible `-- xchain:migration mode=auto|manual` tag', function () {
             const raw = fs.readFileSync(path.join(MIG_DIR, file), 'utf8');
             const declaredModes = [...raw.matchAll(/^\s*--\s*xchain:migration\b([^\n]*)$/gim)]
-                .flatMap((header) => [...header[1].matchAll(/\bmode\s*=\s*([A-Za-z]+)\b/gi)])
+                .flatMap((header) => [...header[1].matchAll(/\bmode\s*=\s*(\S+)/gi)])
                 .map((token) => token[1].toLowerCase());
             assert.ok(declaredModes.length > 0,
                 file + ' has no explicit mode tag. Every migration must declare intent so a ' +
@@ -52,6 +51,9 @@ describe('committed migrations declare intent @regression', function () {
                 '`-- xchain:migration mode=auto` (additive + idempotent) or `mode=manual` (gated).');
             assert.strictEqual(declaredModes.length, 1,
                 file + ' must carry exactly one mode token across its xchain:migration header lines.');
+            assert.ok(declaredModes[0] === 'auto' || declaredModes[0] === 'manual',
+                file + ' declares mode=' + declaredModes[0] +
+                '; the value must be exactly `auto` or `manual`.');
             // The runner must actually SEE that tag. A whole-file regex passes even when
             // the tag sits below the runner's prologue window (e.g. pushed past a fixed
             // line count by the license banner), which silently gates a declared
