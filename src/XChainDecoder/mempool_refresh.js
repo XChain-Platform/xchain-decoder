@@ -62,10 +62,6 @@ function decodeMempoolTransaction(nextTxHex, nextTxHexIndex){
         return null
     }
 
-    if (nextTx.ins.length === 0) {
-        // HogEx / MWEB-only transactions have no inputs and carry no XChain data
-        return null
-    }
     return nextTx
 }
 
@@ -142,7 +138,7 @@ function* parseMempoolTransaction(nextTx, nextTransactionHash, openDispenserAddr
         // next cycle anyway since it never reaches the database.
         this.parseErrors++
         logger.error(formatLogLine(`Mempool: parseTransaction failed for tx ${nextTransactionHash}, skipping:`, err))
-        return null
+        return undefined
     }
     return parseResult
 }
@@ -160,6 +156,20 @@ function admitMempoolAction(parseResult, nextTransactionHash){
         return { skip: false, data: "", rawData: null, unattributed: true }
     }
     return this.buildStoredActionRecord(parseResult, nextTransactionHash, true)
+}
+
+function* storeBlankMempoolTransaction(nextTransactionHash){
+    if (!(yield this.mempoolDb.insertMempoolTransaction({
+        hash: nextTransactionHash,
+        source: null,
+        destination: null,
+        amount: null,
+        fee: 0,
+        data: "",
+        raw_data: null
+    }))) {
+        yield this.sleep(3000)
+    }
 }
 
 // The row is keyed on the txid the node listed, and the parsed tx must hash to it.
@@ -180,8 +190,15 @@ function* storeMempoolTransaction(nodeTxid, nextTxHex, nextTxHexIndex, openDispe
     }
     let nextTransactionHash = nodeTxid
 
-    let parseResult = yield* parseMempoolTransaction.call(this, nextTx, nextTransactionHash, openDispenserAddresses)
-    if (parseResult == null) {
+    let parseResult = null
+    if (nextTx.ins.length > 0) {
+        parseResult = yield* parseMempoolTransaction.call(this, nextTx, nextTransactionHash, openDispenserAddresses)
+    }
+    if (parseResult === undefined) {
+        return false
+    }
+    if (parseResult === null) {
+        yield* storeBlankMempoolTransaction.call(this, nextTransactionHash)
         return false
     }
 
