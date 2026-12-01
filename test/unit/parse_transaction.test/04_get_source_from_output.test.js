@@ -13,6 +13,7 @@ const sinon = require('sinon')
 const bitcoin = require('bitcoinjs-lib')
 const ecc = require('tiny-secp256k1')
 const XChainDecoder = require('../../../src/XChainDecoder')
+const { P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION } = require('../../../src/protocol/constants/activation.js')
 
 bitcoin.initEccLib(ecc)
 
@@ -151,8 +152,16 @@ describe('XChainDecoder#getSourceFromOutput() P2WSH walk-back gate', () => {
         decoder.connector.getRawTransaction.onFirstCall().resolves(outerTx.toHex())
         decoder.connector.getRawTransaction.onSecondCall().resolves(TX_HEX.opReturn)
 
-        await decoder.getSourceFromOutput('sometxid', 1, null, 9999999)
+        const activation = P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION.DOGE
+        const saved = activation.mainnet
+        activation.mainnet = null
+        try {
+            await decoder.getSourceFromOutput('sometxid', 1, null, 9999999)
+        } finally {
+            activation.mainnet = saved
+        }
 
+        assert.strictEqual(activation.mainnet, saved)
         assert.strictEqual(decoder.connector.getRawTransaction.callCount, 2)
     })
 })

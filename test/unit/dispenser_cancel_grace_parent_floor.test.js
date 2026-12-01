@@ -66,9 +66,14 @@ describe('dispenser cancellation grace parent protocol floor', function () {
     })
 
     it('uses the earlier parent protocol time only on an active network', function () {
+        const mainnetActivation = DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION.mainnet
+        const mainnetAnchor = typeof mainnetActivation === 'number' && 10000 >= mainnetActivation
+            ? 9000
+            : 10000
         assert.strictEqual(cancelGraceFloor('regtest', 10000, 9000), 5400)
         assert.strictEqual(cancelGraceFloor('regtest', 10000, 12000), 6400)
-        assert.strictEqual(cancelGraceFloor('mainnet', 10000, 9000), 6400)
+        assert.strictEqual(cancelGraceFloor('mainnet', 10000, 9000),
+            mainnetAnchor - DISPENSER_CANCEL_GRACE_SECONDS)
         assert.strictEqual(cancelGraceFloor('testnet', 10000, 9000), 6400)
     })
 

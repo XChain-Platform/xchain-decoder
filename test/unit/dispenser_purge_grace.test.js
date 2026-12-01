@@ -11,6 +11,7 @@ const sinon = require('sinon')
 const Database = require('../../src/db.js')
 const { storeBlock } = require('../../src/XChainDecoder/block_store.js')
 const {
+    DISPENSER_PURGE_GRACE_ACTIVATION,
     DISPENSER_CANCEL_GRACE_SECONDS,
     cancelGraceFloor,
     purgeGraceFloor,
@@ -67,15 +68,22 @@ function emptyLoop(){
 describe('dispenser purge grace decision', function () {
     it('uses a gate independent from capture grace', function () {
         const blockTime = 1700000000
-        assert.strictEqual(cancelGraceFloor('mainnet', blockTime),
-            blockTime - DISPENSER_CANCEL_GRACE_SECONDS)
-        assert.strictEqual(purgeGraceFloor('mainnet', blockTime), null)
+        const saved = DISPENSER_PURGE_GRACE_ACTIVATION.mainnet
+        DISPENSER_PURGE_GRACE_ACTIVATION.mainnet = null
+        try {
+            assert.strictEqual(cancelGraceFloor('mainnet', blockTime),
+                blockTime - DISPENSER_CANCEL_GRACE_SECONDS)
+            assert.strictEqual(purgeGraceFloor('mainnet', blockTime), null)
+        } finally {
+            DISPENSER_PURGE_GRACE_ACTIVATION.mainnet = saved
+        }
+        assert.strictEqual(DISPENSER_PURGE_GRACE_ACTIVATION.mainnet, saved)
         assert.strictEqual(purgeGraceFloor('regtest', blockTime),
             blockTime - DISPENSER_CANCEL_GRACE_SECONDS)
     })
 
     it('activates at the purge gate boundary and rejects invalid times', function () {
-        const activation = 9999999999
+        const activation = DISPENSER_PURGE_GRACE_ACTIVATION.mainnet
         assert.strictEqual(purgeGraceFloor('mainnet', activation - 1), null)
         assert.strictEqual(purgeGraceFloor('mainnet', activation),
             activation - DISPENSER_CANCEL_GRACE_SECONDS)
@@ -132,8 +140,11 @@ describe('block store purge grace plumbing', function () {
     })
 
     it('passes no floor below the purge gate', async function () {
-        const context = blockLoopContext('mainnet')
-        const block = { timestamp: 1700000000, transactions: [] }
+        const context = blockLoopContext('testnet')
+        const block = {
+            timestamp: DISPENSER_PURGE_GRACE_ACTIVATION.testnet - 1,
+            transactions: [],
+        }
 
         await storeBlock.call(context, emptyLoop(), block, 0, 'block-0', 'previous')
 

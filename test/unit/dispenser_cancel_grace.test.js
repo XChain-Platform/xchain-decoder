@@ -37,8 +37,9 @@ const XChainDecoder = require('../../src/XChainDecoder')
 const Database      = require('../../src/db.js')
 const DispenserModel = require('./dispenser_cancel_grace.test/support/dispenser_model')
 const { DISPENSER_CANCEL_GRACE_ACTIVATION,
-        DISPENSER_CANCEL_GRACE_SECONDS,
-        cancelGraceFloor } = require('../../src/protocol/dispenser_cancel_grace')
+        DISPENSER_PURGE_GRACE_ACTIVATION,
+        DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION,
+        DISPENSER_CANCEL_GRACE_SECONDS } = require('../../src/protocol/dispenser_cancel_grace')
 
 const PREV_WIRE = Buffer.from(
     '00112233445566778899aabbccddeeff0123456789abcdeffedcba9876543210',
@@ -218,15 +219,20 @@ function registerInactiveGateTest(){
         // assertion would let the widened set become unconditional without a test noticing.
         const payAt = EXPIRATION + 1800
         const model = fundedCancelledDispenser()
-        const saved = DISPENSER_CANCEL_GRACE_ACTIVATION.mainnet
-        DISPENSER_CANCEL_GRACE_ACTIVATION.mainnet = null
+        const overrides = [
+            DISPENSER_CANCEL_GRACE_ACTIVATION,
+            DISPENSER_PURGE_GRACE_ACTIVATION,
+            DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION,
+        ]
+        const saved = overrides.map(activation => activation.mainnet)
+        for (const activation of overrides) activation.mainnet = null
         try {
             await runTwoBlocks('mainnet', EXPIRATION + 1, payAt, model)
         } finally {
-            DISPENSER_CANCEL_GRACE_ACTIVATION.mainnet = saved
+            overrides.forEach((activation, index) => { activation.mainnet = saved[index] })
         }
-        assert.strictEqual(DISPENSER_CANCEL_GRACE_ACTIVATION.mainnet, 0,
-            'the map must be back to the genesis arm after the probe')
+        assert.deepStrictEqual(overrides.map(activation => activation.mainnet), saved,
+            'the activation maps must be restored after the probe')
 
         assert.strictEqual(model.rows[0].expiredBlockIndex, 0)
         const payLoad = model.captureLoads[1]
@@ -258,7 +264,12 @@ describe('dispenser cancellation grace: decoder capture outlasts the indexer fil
         assert.strictEqual(model.rows[0].expiredBlockIndex, 0,
             'block 0 must have soft-expired the dispenser, or this test proves nothing')
         const payLoad = model.captureLoads[1]
-        assert.strictEqual(payLoad.floor, payAt - DISPENSER_CANCEL_GRACE_SECONDS)
+        const parentFloorActivation = DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION.mainnet
+        const floorAnchor = typeof parentFloorActivation === 'number' && payAt >= parentFloorActivation
+            ? EXPIRATION + 1
+            : payAt
+        assert.strictEqual(payLoad.floor,
+            floorAnchor - DISPENSER_CANCEL_GRACE_SECONDS)
         assert.ok(payLoad.set.has(ADDR),
             'mainnet is armed at genesis, so the grace carries the address into the capture set')
     })
