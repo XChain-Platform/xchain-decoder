@@ -316,21 +316,32 @@ describe(OUTER_TITLE, function () {
 
         it('charges a multi-leg AIRDROP no more than the handler, flat below its per-leg gate', async function () {
             if (!siblingOrSkip(this, sync.INDEXER_BATCH)) return;
-            // A FORMAT-2 AIRDROP of four legs. Regtest arms the handler's per-leg weight at
-            // genesis; mainnet leaves it unarmed, so block 0 there is below it.
+            // A FORMAT-2 AIRDROP of four legs. Regtest and mainnet arm the handler's per-leg
+            // weight at genesis, so neither has a height below it; BTC testnet arms it at
+            // height 157295, so the block just under that is the below-gate probe.
+            const BTC_TESTNET_LEG_GATE = 157295;
             const leg = 'BTC|1|a';
             const command = 'AIRDROP|2|' + [leg, leg, leg, leg].join('|');
             const wire = 'BATCH|0|' + [command, command, command].join(';');
             const flat = VENDORED_MODULE.COMMAND_WEIGHTS.AIRDROP;
             const ours = subCommandCostWeight(command, ACTION_ALIASES);
             const regtest = { handlerConfig: { NETWORK: 'regtest' } };
+            const testnet = { handlerConfig: { NETWORK: 'testnet' } };
             const above = await realBatch(regtest)
                 .subCommandWeight('AIRDROP', command, { BLOCK_INDEX: 10 }, true);
-            const below = await realBatch({ handlerConfig: { NETWORK: 'mainnet' } })
+            const mainnet = await realBatch({ handlerConfig: { NETWORK: 'mainnet' } })
                 .subCommandWeight('AIRDROP', command, { COIN: 'BTC', BLOCK_INDEX: 0 }, true);
+            const atGate = await realBatch(testnet)
+                .subCommandWeight('AIRDROP', command, { COIN: 'BTC', BLOCK_INDEX: BTC_TESTNET_LEG_GATE }, true);
+            const below = await realBatch(testnet)
+                .subCommandWeight('AIRDROP', command, { COIN: 'BTC', BLOCK_INDEX: BTC_TESTNET_LEG_GATE - 1 }, true);
             assert.strictEqual(above, 4 * flat, 'premise wrong: the handler no longer charges per leg');
+            assert.strictEqual(mainnet, 4 * flat,
+                'premise wrong: the mainnet handler no longer charges per leg from genesis');
+            assert.strictEqual(atGate, 4 * flat,
+                'premise wrong: BTC testnet no longer charges per leg at its gate height');
             assert.strictEqual(below, flat, 'premise wrong: the handler charges per leg below its gate');
-            assert.ok(ours <= above,
+            assert.ok(ours <= above && ours <= mainnet,
                 'UNDER-CAPTURE risk: the mirror charges a multi-leg AIRDROP more than the handler');
             assert.strictEqual(ours, below, 'below the per-leg gate the flat weight must be exact');
             // The declared gap: the handler rejects this batch whole and the mirror still

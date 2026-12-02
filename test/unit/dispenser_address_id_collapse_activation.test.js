@@ -17,9 +17,6 @@ const path = require('path');
 const activationPath = path.join(__dirname, '..', '..', 'src', 'protocol', 'constants', 'activation.js');
 const activation = require(activationPath);
 const constants = require('../../src/protocol/constants.js');
-const {
-    assertMainnetUnarmedTestnetArmable,
-} = require('../helpers/block_time_gate_map.js');
 
 const EXPLICIT_DOCS_DIR = process.env.XCHAIN_DOCS_DIR;
 const DOCS_CONSTANTS = EXPLICIT_DOCS_DIR
@@ -38,8 +35,12 @@ function declaration(source) {
 
 describe('DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance', function () {
 
-    it('keeps mainnet inert and regtest genesis-active while testnet is armable', function () {
-        assertMainnetUnarmedTestnetArmable(activation[NAME], NAME);
+    it('is genesis-active on mainnet and regtest and armed on testnet at its flag day', function () {
+        assert.deepStrictEqual(activation[NAME], {
+            mainnet: 0,
+            testnet: 1792454400,
+            regtest: 0,
+        });
     });
 
     it('is re-exported by the public constants module', function () {

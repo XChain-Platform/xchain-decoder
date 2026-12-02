@@ -71,13 +71,13 @@ function assertRegistryParity(canonical) {
 describe('decoder gate registry conformance', function () {
     it('pins the three previously unregistered decoder gate values', function () {
         assert.deepStrictEqual(activation.EXACT_INTEGER_EXPIRATION_ACTIVATION,
-            { mainnet: null, testnet: 1792605600, regtest: 0 })
+            { mainnet: 0, testnet: 1792605600, regtest: 0 })
         assert.deepStrictEqual(wideExpiration.DISPENSER_WIDE_EXPIRATION_GATES,
-            { mainnet: 9999999999, testnet: 1792605600, regtest: 0 })
+            { mainnet: 0, testnet: 1792605600, regtest: 0 })
         assert.deepStrictEqual(activation.P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION, {
             BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
             LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-            DOGE: { mainnet: null, testnet: null, regtest: 0 },
+            DOGE: { mainnet: 0, testnet: null, regtest: 0 },
         })
     })
 

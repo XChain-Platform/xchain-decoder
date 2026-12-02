@@ -18,7 +18,7 @@ const NAME = 'DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION';
 
 describe('DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance', function () {
 
-    it('keeps mainnet inert and regtest genesis-active while testnet is armable', function () {
+    it('is genesis-active on mainnet and regtest and armed on testnet at its flag day', function () {
         assert.deepStrictEqual(activation[NAME], {
             mainnet: 0,
             testnet: 1792454400,
