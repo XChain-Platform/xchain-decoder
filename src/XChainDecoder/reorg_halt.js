@@ -109,6 +109,8 @@ async function haltReorg(reason, blocksDeleted){
     // but this decoder is halted either way and every health surface must say
     // so, including when the marker write itself fails.
     this.reorgHalted = true
+    this.reorgHaltClearedAt = null
+    this.reorgHaltClearedReason = null
     this.reorgHaltReason = reason
     this.reorgHaltAt = new Date().toISOString()
     this.reorgHaltCheckedAt = Date.now()
@@ -169,6 +171,8 @@ async function validateClearedHaltResume(){
         try { persisted = await this.db.markReorgHalted(reason) === true } catch (_) {}
     }
     this.reorgHalted = true
+    this.reorgHaltClearedAt = null
+    this.reorgHaltClearedReason = null
     this.reorgHaltReason = reason
     this.reorgHaltAt = new Date().toISOString()
     this.reorgHaltMarkerPersisted = persisted
