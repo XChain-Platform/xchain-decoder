@@ -255,13 +255,13 @@ const DISPENSER_CANCEL_GRACE_ACTIVATION = {
 // armed at the cut's flag day under the ruling that every testnet gate arms.
 // Regtest is genesis-active so the grace-aware purge path is exercised there.
 const DISPENSER_PURGE_GRACE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
 
 const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -273,7 +273,7 @@ const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
 // first expiration through a duplicate-key insert. Arming changes persisted rows
 // and needs a fleet flag day plus a historical audit.
 const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -296,7 +296,7 @@ const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
 // Regtest is genesis-active, as is the indexer's regtest row, so every regtest matrix
 // runs the exact path. Unknown networks and invalid block times fail closed.
 const EXACT_INTEGER_EXPIRATION_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1792605600,
     regtest: 0,
 };
@@ -320,7 +320,7 @@ const BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION = {
 const ENVELOPE_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // Makes a recognized payload-free carrier count in mixed-carrier arbitration. This is
@@ -328,9 +328,9 @@ const ENVELOPE_RECOGNITION_ACTIVATION = {
 // Mainnet stays unpinned pending an operator decision; testnet and regtest start at
 // genesis. Deploy every decoder before pinning a mainnet height.
 const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
-    BTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    LTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // Stops walking back through OP_0 <32-byte> outputs on chains without segwit.
@@ -339,7 +339,7 @@ const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
 const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: 0 },
 };
 
 module.exports = {
