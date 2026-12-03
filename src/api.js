@@ -278,6 +278,12 @@ function registerRoutes(app, decoder, isDecoderRunning, getDecoderError){
     app.use(rpcErrorHandler)
 }
 
+function configureServerTimeouts(server){
+    server.requestTimeout = 30 * 1000;
+    server.headersTimeout = 15 * 1000;
+    server.connectionsCheckingInterval = 1000;
+}
+
 async function startApi(){
     // Validate required env vars that have no safe default: a missing port causes Node to
     // bind a random OS-assigned port, making the container appear healthy while every
@@ -315,6 +321,7 @@ async function startApi(){
     const server = app.listen(DECODER_API_PORT, () => {
       console.log('API listening on port '+DECODER_API_PORT);
     });
+    configureServerTimeouts(server)
 
     // Graceful shutdown. node is PID 1 in the image, so `docker stop` delivers
     // SIGTERM here. The earlier handler only set stopFlag: the loop broke, but
