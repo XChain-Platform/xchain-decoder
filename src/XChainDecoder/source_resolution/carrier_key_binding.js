@@ -145,10 +145,12 @@ function envelopeLeaf(witness){
 // tweak by the leaf's single sibling hash (a 2-of-3 account whose own two recovery
 // leaves sit beside the envelope leaf, so the account root is that sibling).
 function taprootKeysOf(xonly, path){
-    const roots = [undefined]
+    const roots = [null]
     if (path.length === 1) roots.push(path[0])
     try {
-        return [xonly, ...roots.map(hash => Buffer.from(bitcoin.payments.p2tr({ internalPubkey: xonly, hash }).pubkey))]
+        const tweaked = roots.map(root => ecc.xOnlyPointAddTweak(xonly,
+            bitcoin.crypto.taggedHash('TapTweak', root ? Buffer.concat([xonly, root]) : xonly)))
+        return [xonly, ...tweaked.filter(Boolean).map(key => Buffer.from(key.xOnlyPubkey))]
     } catch (err){
         // A leaf key off the curve tweaks to nothing; it can still only match as itself.
         return [xonly]
@@ -170,6 +172,8 @@ function compactSize(length){
 // decoder checks this itself rather than lean on consensus having checked it.
 function controlBlockCommits(revealWitness, outputKey){
     const controlBlock = Buffer.from(revealWitness[revealWitness.length - 1])
+    if (controlBlock.length < 33 || (controlBlock.length - 33) % 32 !== 0
+        || controlBlock.length > 33 + 32 * 128) return false
     const script = Buffer.from(revealWitness[revealWitness.length - 2])
     let node = Buffer.from(bitcoin.crypto.taggedHash('TapLeaf',
         Buffer.concat([Buffer.from([controlBlock[0] & 0xfe]), compactSize(script.length), script])))
