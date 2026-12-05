@@ -26,6 +26,7 @@ const { ENVELOPE_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
 // §3.8's second height: when a RECOGNIZED but payload-free carrier starts counting as a
 // mixed carrier. Separate from the gate above, which is already armed on mainnet.
 const { ENVELOPE_CARRIER_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
+const { carrierKeyBindingActive, envelopeKeyBindsFunder } = require('./source_resolution/carrier_key_binding.js')
 
 function envelopeScriptFromWitness(witness){
     // An envelope needs at least a script and a control block, so a stack
@@ -184,7 +185,10 @@ module.exports = {
     // attribution. Takes the already-fetched commit transaction (the commit is
     // fetched exactly once per recognized envelope, §3.8); fail-loud contract
     // matches getSourceFromOutput (rpcLookupFailure tagging).
-    async getEnvelopeSourceFromCommit(commitTransaction){
+    // `revealInput` is the reveal's input 0. With it, at the key-binding height, the
+    // funder is the source only when the envelope leaf key controls the funder;
+    // otherwise the source is the commit output the reveal spends.
+    async getEnvelopeSourceFromCommit(commitTransaction, blockHeight, revealInput = null){
         if (!commitTransaction.ins || commitTransaction.ins.length === 0) return null
         const prevTxHash = util.uint8ArrayToHex(Buffer.from(commitTransaction.ins[0].hash).reverse())
         const prevOutputIndex = commitTransaction.ins[0].index
@@ -208,8 +212,13 @@ module.exports = {
         // Decode outside the tagged try; see getSourceFromOutput.
         // transactionFromHex (MWEB-flag-safe), not bitcoin.Transaction.fromHex.
         const prevTransaction = this.xchainBlockDecoder.transactionFromHex(prevRawTransaction)
-        const output = prevTransaction.outs[prevOutputIndex]
+        let output = prevTransaction.outs[prevOutputIndex]
         if (output == null) return null
+        if (revealInput && carrierKeyBindingActive(this, blockHeight)){
+            const spent = commitTransaction.outs[revealInput.index]
+            if (spent == null) return null
+            if (!envelopeKeyBindsFunder(revealInput.witness, spent.script, output.script, commitTransaction.ins[0])) output = spent
+        }
         let source = null
         try {
             if (!this.isFutureSegwitScript(output.script))

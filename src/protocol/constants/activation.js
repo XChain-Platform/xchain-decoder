@@ -342,6 +342,22 @@ const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     DOGE: { mainnet: 0, testnet: null, regtest: 0 },
 };
 
+// Binds the P2SH/P2WSH source walk-back to the carrier key. Before it, any
+// input 0 spending a script-hash output resolved to whoever funded that output, so
+// anyone paid by an address into a P2SH or P2WSH script could act as that address.
+// At/above this local height the walk-back runs only when input 0 reveals the
+// encoder's chunk-carrier script and that script's key hash is the funder's own
+// P2PKH or P2WPKH hash; otherwise the source is the script-hash address spent.
+// The same rule binds a Taproot envelope's leaf key to the commit's funder. Mainnet is
+// genesis-active because the 1.0.0 reindex replays it under the prelaunch gate.
+// Testnet arms with the release's other new gates, about a day above the tips read
+// 2026-12-05 (BTC 164858, LTC 5106044, DOGE 68136992).
+const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
+    BTC:  { mainnet: 0, testnet: 165100, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 5127700, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68143300, regtest: 0 },
+};
+
 module.exports = {
     STAKE_WEIGHTED_QUORUM_ACTIVATION,
     EQUIV_HEADER_ACTIVATION,
@@ -364,4 +380,5 @@ module.exports = {
     ENVELOPE_RECOGNITION_ACTIVATION,
     ENVELOPE_CARRIER_RECOGNITION_ACTIVATION,
     P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
+    CARRIER_WALKBACK_KEY_BINDING_ACTIVATION,
 };

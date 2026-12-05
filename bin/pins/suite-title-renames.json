@@ -34,6 +34,9 @@
     "test/unit/security/configuration/dependency_advisories.test.js": {
       "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 10.2.5": "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 11.0.9",
       "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 10.2.5": "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 11.0.9"
+    },
+    "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": {
+      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address yields a null source, not a crash": "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address never becomes the source, and does not crash"
     }
   }
 }

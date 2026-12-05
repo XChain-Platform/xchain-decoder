@@ -149,15 +149,17 @@ function addP2pkhOutput(tx, value){
     tx.addOutput(Buffer.from('76a914' + 'aa'.repeat(20) + '88ac', 'hex'), value || 100000000)
 }
 
-// Funding tx: what the COMMIT's ins[0] spends. Output 0 is P2WPKH so the
-// envelope source resolves to a real regtest bech32 address.
+// Funding tx: what the COMMIT's ins[0] spends. Output 0 is the P2WPKH of the
+// envelope leaf key (02 || XONLY), as an encoder-built commit is funded by the
+// caller whose key the leaf names, so the key-bound walk-back admits it.
 const FUNDING_PREV = Buffer.alloc(32, 0xee)
 function buildFundingTx(){
     const tx = new bitcoin.Transaction()
     tx.version = 2
     tx.addInput(FUNDING_PREV, 0)
     tx.ins[0].script = bitcoin.script.compile([Buffer.alloc(72, 0x30), Buffer.alloc(33, 0x02)])
-    tx.addOutput(Buffer.concat([Buffer.from([0x00, 0x14]), Buffer.alloc(20, 0xbb)]), 500000)
+    tx.addOutput(Buffer.concat([Buffer.from([0x00, 0x14]),
+        bitcoin.crypto.hash160(Buffer.concat([Buffer.from([0x02]), XONLY]))]), 500000)
     return tx
 }
 

@@ -180,8 +180,8 @@ function* resolveXChainTransaction(transaction, db, blockHeight, nextTxId, first
     let sourceCommitCapture = {}
     if (getSource && (source == null)){
         source = envelopeCarrier
-            ? yield this.getEnvelopeSourceFromCommit(envelopeCommitTransaction)
-            : yield this.getSourceFromOutput(firstInputTxId, transaction.ins[0].index, sourceCommitCapture, blockHeight)
+            ? yield this.getEnvelopeSourceFromCommit(envelopeCommitTransaction, blockHeight, transaction.ins[0])
+            : yield this.getSourceFromOutput(firstInputTxId, transaction.ins[0].index, sourceCommitCapture, blockHeight, transaction.ins[0])
     }
 
     // Read the key from the input that spent the source's UTXO. For an envelope that

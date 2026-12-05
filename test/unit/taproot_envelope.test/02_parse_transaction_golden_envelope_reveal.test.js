@@ -49,6 +49,7 @@ const {
     GOLDEN,
     GOLDEN_SCRIPT,
     GOLDEN_PAYLOAD,
+    COMMIT_SPK,
     FEE_ADDR,
     POST_FLAG,
     OP,
@@ -136,7 +137,7 @@ describe('Taproot envelope recognition', function () {
             rpc = wireConnector(decoder, [fundingTx, commitTx])
         })
 
-        it('a commit-funding output with no representable address yields a null source, not a crash', async function () {
+        it('a commit-funding output with no representable address never becomes the source, and does not crash', async function () {
             // Rebuild the funding tx with an OP_RETURN at the spent vout.
             const oddFunding = buildFundingTx()
             oddFunding.outs[0].script = bitcoin.script.compile([OP.OP_RETURN, Buffer.from('nothing')])
@@ -144,7 +145,9 @@ describe('Taproot envelope recognition', function () {
             const oddReveal = buildRevealTx(oddCommit, GOLDEN_SCRIPT)
             wireConnector(decoder, [oddFunding, oddCommit])
             const result = await decoder.parseTransaction(oddReveal, new Set(), null, POST_FLAG)
-            assert.strictEqual(result.source, null)
+            // The leaf key cannot control an OP_RETURN, so at the key-binding height
+            // the source is the commit output the reveal spends.
+            assert.strictEqual(result.source, bitcoin.address.fromOutputScript(COMMIT_SPK, decoder.network))
             assert.strictEqual(result.data.toString('utf-8'), GOLDEN.action)
         })
 
