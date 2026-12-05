@@ -24,7 +24,7 @@ const bitcoin = require('bitcoinjs-lib')
 const { format: formatLogLine } = require('node:util')
 const { logger, COINBASE_PREV_TXID } = require('./constants.js')
 const { P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION } = require('../protocol/constants/activation.js')
-const { carrierKeyBindingActive, spentCarrierKeyHash, fundingKeyHash } = require('./source_resolution/carrier_key_binding.js')
+const { carrierKeyBindingActive, spentCarrier, carrierBindsFunder } = require('./source_resolution/carrier_key_binding.js')
 
 function* fetchPrevoutTransaction(txId, outputIndex){
     // A prevout lookup that FAILS is not a prevout that does not exist. Swallowing
@@ -91,16 +91,15 @@ function p2wshWalkbackEnabled(decoder, blockHeight){
 }
 
 // The output whose address is the source once the walk-back is key-bound. The funder
-// is taken only when input 0 spends an encoder carrier whose CHECKSIG key hashes to
-// the funder: consensus has then proved the funder's key signed this spend. Anything
+// is taken only when input 0 spends an encoder carrier whose CHECKSIG key controls
+// the funder (carrierBindsFunder): consensus has then proved the funder's key signed this spend. Anything
 // else (a wallet's P2SH-P2WPKH, a single-key P2WSH, a carrier naming another key)
 // stays attributed to the script-hash output it spends, which holds no tokens.
 function* keyBoundFundingOutput(outputTransaction, spentOutput, carrierType, spendingInput){
-    const keyHash = spentCarrierKeyHash(spendingInput, carrierType, spentOutput.script)
-    if (!keyHash) return spentOutput
+    const carrier = spentCarrier(spendingInput, carrierType, spentOutput.script)
+    if (!carrier) return spentOutput
     const funding = yield* fetchCommitFundingOutput.call(this, outputTransaction)
-    const funderKeyHash = funding ? fundingKeyHash(funding.script, outputTransaction.ins[0]) : null
-    return funderKeyHash && funderKeyHash.equals(keyHash) ? funding : spentOutput
+    return funding && carrierBindsFunder(carrier, funding.script, outputTransaction.ins[0]) ? funding : spentOutput
 }
 
 function* fetchCommitFundingOutput(outputTransaction){

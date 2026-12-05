@@ -19,6 +19,7 @@
  ********************************************************************/
 
 const bitcoin = require('bitcoinjs-lib')
+const ecc = require('tiny-secp256k1')
 const { CARRIER_WALKBACK_KEY_BINDING_ACTIVATION } = require('../../protocol/constants/activation.js')
 
 // Whether the key-bound walk-back applies to this decoder's chain at blockHeight. A
@@ -87,10 +88,36 @@ function nestedSegwitKeyHash(fundingScript, commitInput){
         ? redeem.subarray(2, 22) : null
 }
 
-// The CHECKSIG key hash of the encoder carrier that input 0 reveals for the spent
-// script-hash output, or null when input 0 spends anything else.
-function spentCarrierKeyHash(spendingInput, carrierType, spentScript){
-    return carrierKeyHash(revealedCarrierScript(spendingInput, carrierType, spentScript))
+// The encoder carrier input 0 reveals for the spent script-hash output, as its
+// CHECKSIG key hash and the public key the spend pushed for it (null when that push
+// is not a key hashing to the carrier's hash), or null when input 0 spends anything
+// else. Consensus has run the carrier's OP_DUP OP_HASH160 OP_EQUALVERIFY on that key.
+function spentCarrier(spendingInput, carrierType, spentScript){
+    const keyHash = carrierKeyHash(revealedCarrierScript(spendingInput, carrierType, spentScript))
+    if (!keyHash) return null
+    const pushed = carrierType === 'p2sh' ? decompileToBuffers(spendingInput.script)[1] : spendingInput.witness[1]
+    const key = pushed instanceof Uint8Array && (pushed.length === 33 || pushed.length === 65) ? Buffer.from(pushed) : null
+    return { keyHash, key: key && Buffer.from(bitcoin.crypto.hash160(key)).equals(keyHash) ? key : null }
+}
+
+function isTaprootOutput(script){
+    return script.length === 34 && script[0] === 0x51 && script[1] === 0x20
+}
+
+// Whether a carrier's key controls the commit's funder. A P2PKH, P2WPKH or
+// P2SH-P2WPKH funder binds by key hash. A Taproot funder binds when the carrier's
+// pushed key, as an x-only key, is the funder's output key untweaked or under the
+// single-key BIP86 tweak. Every other funder shape (a multisig or other P2SH script,
+// P2WSH, a Taproot key with a script tree) stays unbound: the carrier key cannot be
+// shown to control it, so the source is the carrier output spent.
+function carrierBindsFunder(carrier, fundingScript, commitInput){
+    if (isTaprootOutput(fundingScript)){
+        if (!carrier.key) return false
+        const outputKey = fundingScript.subarray(2, 34)
+        return taprootKeysOf(carrier.key.subarray(1, 33), []).some(candidate => candidate.equals(outputKey))
+    }
+    const funderHash = fundingKeyHash(fundingScript, commitInput)
+    return Boolean(funderHash && funderHash.equals(carrier.keyHash))
 }
 
 // The key hash the commit's funder pays to: a P2PKH or P2WPKH output directly, or a
@@ -128,14 +155,54 @@ function taprootKeysOf(xonly, path){
     }
 }
 
-// Whether the envelope leaf key controls the commit's funder: the funder's P2TR key is
-// one the leaf key spends, or the funder's P2PKH, P2WPKH or P2SH-P2WPKH key hash is
-// HASH160 of the leaf key under either parity. Consensus has checked the leaf's
-// signature, so a match proves the funder's key signed the reveal.
-function envelopeKeyBindsFunder(revealWitness, fundingScript, commitInput){
+function compactSize(length){
+    if (length < 0xfd) return Buffer.from([length])
+    const size = Buffer.alloc(length <= 0xffff ? 3 : 5)
+    size[0] = length <= 0xffff ? 0xfd : 0xfe
+    if (length <= 0xffff) size.writeUInt16LE(length, 1)
+    else size.writeUInt32LE(length, 1)
+    return size
+}
+
+// Whether the reveal witness's control block commits its leaf script to the spent
+// output's key: the tapleaf hash folded up the merkle path, tweaking the control
+// block's internal key, gives that output key with the control block's parity. The
+// decoder checks this itself rather than lean on consensus having checked it.
+function controlBlockCommits(revealWitness, outputKey){
+    const controlBlock = Buffer.from(revealWitness[revealWitness.length - 1])
+    const script = Buffer.from(revealWitness[revealWitness.length - 2])
+    let node = Buffer.from(bitcoin.crypto.taggedHash('TapLeaf',
+        Buffer.concat([Buffer.from([controlBlock[0] & 0xfe]), compactSize(script.length), script])))
+    for (let offset = 33; offset + 32 <= controlBlock.length; offset += 32){
+        const sibling = controlBlock.subarray(offset, offset + 32)
+        node = Buffer.from(bitcoin.crypto.taggedHash('TapBranch', Buffer.compare(node, sibling) <= 0
+            ? Buffer.concat([node, sibling]) : Buffer.concat([sibling, node])))
+    }
+    const internalKey = controlBlock.subarray(1, 33)
+    let tweaked = null
+    try {
+        tweaked = ecc.xOnlyPointAddTweak(internalKey,
+            bitcoin.crypto.taggedHash('TapTweak', Buffer.concat([internalKey, node])))
+    } catch (err){
+        return false
+    }
+    return Boolean(tweaked) && tweaked.parity === (controlBlock[0] & 1)
+        && Buffer.from(tweaked.xOnlyPubkey).equals(outputKey)
+}
+
+// Whether the envelope leaf key controls the commit's funder. The reveal must spend a
+// native version 1 output with a 32-byte program, whose control block commits the
+// leaf: any other witness program (P2SH-wrapped, version 2 and up, another length) is
+// unencumbered, so its "leaf" is never executed and proves nothing. Then the funder's
+// P2TR key is one the leaf key spends, or the funder's P2PKH, P2WPKH or P2SH-P2WPKH
+// key hash is HASH160 of the leaf key under either parity. Leaf keys are x-only, so a
+// creator whose P2PKH address hashes an uncompressed key can never bind an envelope.
+// Consensus has checked the leaf's signature, so a match proves the funder signed.
+function envelopeKeyBindsFunder(revealWitness, spentScript, fundingScript, commitInput){
     const leaf = envelopeLeaf(revealWitness)
-    if (!leaf) return false
-    if (fundingScript.length === 34 && fundingScript[0] === 0x51 && fundingScript[1] === 0x20){
+    if (!leaf || !isTaprootOutput(spentScript)) return false
+    if (!controlBlockCommits(revealWitness, spentScript.subarray(2, 34))) return false
+    if (isTaprootOutput(fundingScript)){
         const outputKey = fundingScript.subarray(2, 34)
         return taprootKeysOf(leaf.xonly, leaf.path).some(candidate => candidate.equals(outputKey))
     }
@@ -145,4 +212,4 @@ function envelopeKeyBindsFunder(revealWitness, fundingScript, commitInput){
         Buffer.concat([Buffer.from([parity]), leaf.xonly]))).equals(funderHash))
 }
 
-module.exports = { carrierKeyBindingActive, spentCarrierKeyHash, fundingKeyHash, envelopeKeyBindsFunder }
+module.exports = { carrierKeyBindingActive, spentCarrier, carrierBindsFunder, envelopeKeyBindsFunder }

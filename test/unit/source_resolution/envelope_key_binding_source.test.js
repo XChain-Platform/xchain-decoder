@@ -122,6 +122,59 @@ describe('envelope: B reveals from a P2TR output F paid', function (){
     })
 })
 
+// A reveal whose input 0 spends an output where the tapscript is never executed:
+// a P2SH-wrapped version 1 program, a version 2 program, or a version 1 program that
+// is not 32 bytes. Its leaf names the victim's key over a junk signature and a
+// control block committing to nothing.
+function unencumberedCase(funderScript, victimXonly, spentScript, revealScriptSig){
+    const leaf = envelopeScript(victimXonly)
+    const prior = new bitcoin.Transaction()
+    prior.version = 2
+    prior.addInput(crypto.createHash('sha256').update(spentScript).digest(), 0)
+    prior.addOutput(funderScript, 100000)
+    const commit = new bitcoin.Transaction()
+    commit.version = 2
+    commit.addInput(prior.getHash(), 0)
+    commit.ins[0].witness = [SIG, key('victim')]
+    commit.addOutput(spentScript, 50000)
+    const reveal = new bitcoin.Transaction()
+    reveal.version = 2
+    reveal.addInput(commit.getHash(), 0, 0xffffffff, revealScriptSig)
+    reveal.ins[0].witness = [SIG, leaf, Buffer.concat([Buffer.from([0xc0]), crypto.createHash('sha256').update(leaf).digest()])]
+    reveal.addOutput(p2pkh(B), 40000)
+    return { transactions: [prior, commit], reveal, victim: bitcoin.address.fromOutputScript(funderScript, net) }
+}
+
+describe('envelope: a reveal spending an unencumbered witness program never binds', function (){
+    const victim = key('victim')
+    const victimX = victim.subarray(1)
+    const wrappedV1 = bitcoin.script.compile([bitcoin.opcodes.OP_1, Buffer.alloc(32, 0x21)])
+    const p2shWrappedV1 = bitcoin.payments.p2sh({ redeem: { output: wrappedV1 }, network: net }).output
+    const shapes = [
+        ['P2SH(OP_1 <32>) with a P2WPKH victim', bitcoin.payments.p2wpkh({ pubkey: victim, network: net }).output,
+            p2shWrappedV1, bitcoin.script.compile([wrappedV1])],
+        ['a native version 2 program', bitcoin.payments.p2wpkh({ pubkey: victim, network: net }).output,
+            bitcoin.script.compile([bitcoin.opcodes.OP_2, Buffer.alloc(32, 0x22)]), undefined],
+        ['a version 1 program of 33 bytes', bitcoin.payments.p2wpkh({ pubkey: victim, network: net }).output,
+            bitcoin.script.compile([bitcoin.opcodes.OP_1, Buffer.alloc(33, 0x23)]), undefined],
+        ['P2SH(OP_1 <32>) with a P2TR victim', bitcoin.payments.p2tr({ internalPubkey: victimX, network: net }).output,
+            p2shWrappedV1, bitcoin.script.compile([wrappedV1])],
+    ]
+    for (const [label, funderScript, spentScript, scriptSig] of shapes){
+        it(label, async function (){
+            const leafKey = funderScript.length === 34 ? funderScript.subarray(2) : victimX
+            const c = unencumberedCase(funderScript, leafKey, spentScript, scriptSig)
+            assert.notStrictEqual(await decodeSource(c), c.victim)
+        })
+    }
+
+    it('a real P2TR output whose control block does not commit the leaf', async function (){
+        const c = envelopeCase({ funderScript: p2pkh(F), leafKey: F.subarray(1) })
+        c.reveal.ins[0].witness[2] = Buffer.concat([Buffer.from([0xc0]), B.subarray(1)])
+        assert.strictEqual(await decodeSource(c), c.spent)
+    })
+})
+
 describe('envelope: every creator shape still decodes to its creator', function (){
     it('P2PKH and P2WPKH creators, under either key parity', async function (){
         const odd = [...Array(16).keys()].map(i => key('parity ' + i)).find(k => k[0] === 0x03)

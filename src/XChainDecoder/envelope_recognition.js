@@ -214,10 +214,10 @@ module.exports = {
         const prevTransaction = this.xchainBlockDecoder.transactionFromHex(prevRawTransaction)
         let output = prevTransaction.outs[prevOutputIndex]
         if (output == null) return null
-        if (revealInput && carrierKeyBindingActive(this, blockHeight)
-            && !envelopeKeyBindsFunder(revealInput.witness, output.script, commitTransaction.ins[0])){
-            output = commitTransaction.outs[revealInput.index]
-            if (output == null) return null
+        if (revealInput && carrierKeyBindingActive(this, blockHeight)){
+            const spent = commitTransaction.outs[revealInput.index]
+            if (spent == null) return null
+            if (!envelopeKeyBindsFunder(revealInput.witness, spent.script, output.script, commitTransaction.ins[0])) output = spent
         }
         let source = null
         try {

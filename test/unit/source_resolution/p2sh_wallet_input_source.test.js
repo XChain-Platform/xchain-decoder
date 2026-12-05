@@ -283,11 +283,39 @@ describe('case (c) for script-hash and Taproot creators', function (){
         assert.strictEqual(result.source, spent)
     })
 
-    it('a Taproot creator does not bind and decodes to the carrier it spends', async function (){
+    // A Taproot creator binds through the key its carrier spend pushes, which
+    // consensus has hashed against the carrier: BIP86 single key or untweaked.
+    for (const [label, taproot] of [
+        ['a BIP86 Taproot creator', bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), network: regtest })],
+        ['an untweaked Taproot creator', bitcoin.payments.p2tr({ pubkey: F.subarray(1), network: regtest })],
+    ]){
+        for (const kind of ['p2sh', 'p2wsh']){
+            it(`${label} binds a ${kind} carrier through its pushed key`, async function (){
+                const { scripts } = chunkedCarrier(kind, bitcoin.crypto.hash160(F))
+                const c = carrierCase(kind, scripts, { funder: taproot.output, tag: label + kind,
+                    funderInput: { script: Buffer.alloc(0), witness: [Buffer.alloc(64, 0x01)] } })
+                const result = await decodeSource('bitcoin-regtest', c.transactions, c.spend)
+                assert.strictEqual(result.source, taproot.address)
+            })
+        }
+    }
+
+    it('a Taproot funder whose key is not the carrier key does not bind', async function (){
         const taproot = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), network: regtest })
-        const { scripts } = chunkedCarrier('p2sh', bitcoin.crypto.hash160(F))
-        const c = carrierCase('p2sh', scripts, { funder: taproot.output, tag: 'taproot',
+        const { scripts } = chunkedCarrier('p2sh', bitcoin.crypto.hash160(B))
+        const c = carrierCase('p2sh', scripts, { funder: taproot.output, signer: B, tag: 'taproot-other',
             funderInput: { script: Buffer.alloc(0), witness: [Buffer.alloc(64, 0x01)] } })
+        const spent = bitcoin.address.fromOutputScript(c.outputs[0], regtest)
+        const result = await decodeSource('bitcoin-regtest', c.transactions, c.spend)
+        assert.strictEqual(result.source, spent)
+    })
+
+    it('a P2SH funder that is not P2SH-P2WPKH stays unbound', async function (){
+        const multisig = bitcoin.payments.p2ms({ m: 1, pubkeys: [F, B], network: regtest })
+        const funder = bitcoin.payments.p2sh({ redeem: multisig, network: regtest })
+        const { scripts } = chunkedCarrier('p2sh', bitcoin.crypto.hash160(F))
+        const c = carrierCase('p2sh', scripts, { funder: funder.output, tag: 'p2sh-multisig',
+            funderInput: { script: bitcoin.script.compile([bitcoin.opcodes.OP_0, SIG, multisig.output]) } })
         const spent = bitcoin.address.fromOutputScript(c.outputs[0], regtest)
         const result = await decodeSource('bitcoin-regtest', c.transactions, c.spend)
         assert.strictEqual(result.source, spent)
