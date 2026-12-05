@@ -28,3 +28,4 @@ xchain-indexer
 xchain-utxo-tracker
 # The shutdown drain staying under the stop budget xchain-node gives a decoder.
 xchain-node
+xchain-vm
