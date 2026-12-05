@@ -15,10 +15,12 @@
 // output. Every case runs the real parseTransaction with only the RPC stubbed.
 
 const assert = require('assert')
+const childProcess = require('child_process')
 const crypto = require('crypto')
 const bitcoin = require('bitcoinjs-lib')
 const ecc = require('tiny-secp256k1')
 const XChainDecoder = require('../../../src/XChainDecoder')
+const { carrierBindsFunder, envelopeKeyBindsFunder } = require('../../../src/XChainDecoder/source_resolution/carrier_key_binding.js')
 const { CARRIER_WALKBACK_KEY_BINDING_ACTIVATION } = require('../../../src/protocol/constants/activation.js')
 
 bitcoin.initEccLib(ecc)
@@ -46,6 +48,27 @@ function envelopeScript(xonly){
 
 function leafScript(xonly){
     return bitcoin.script.compile([xonly, bitcoin.opcodes.OP_CHECKSIG])
+}
+
+function witnessWithPath(leafKey, internal, pathLength){
+    const leaf = envelopeScript(leafKey)
+    const siblings = Array.from({ length: pathLength }, (_, index) =>
+        crypto.createHash('sha256').update('sibling ' + index).digest())
+    let node = Buffer.from(bitcoin.crypto.taggedHash('TapLeaf', Buffer.concat([
+        Buffer.from([0xc0, leaf.length]), leaf,
+    ])))
+    for (const sibling of siblings){
+        node = Buffer.from(bitcoin.crypto.taggedHash('TapBranch', Buffer.compare(node, sibling) <= 0
+            ? Buffer.concat([node, sibling]) : Buffer.concat([sibling, node])))
+    }
+    const tweak = bitcoin.crypto.taggedHash('TapTweak', Buffer.concat([internal, node]))
+    const output = ecc.xOnlyPointAddTweak(internal, tweak)
+    assert(output)
+    const controlBlock = Buffer.concat([
+        Buffer.from([0xc0 | output.parity]), internal, ...siblings,
+    ])
+    const spentScript = bitcoin.script.compile([bitcoin.opcodes.OP_1, Buffer.from(output.xOnlyPubkey)])
+    return { witness: [SIG, leaf, controlBlock], spentScript }
 }
 
 // A funder output, a commit paying the envelope's P2TR output, and the reveal.
@@ -175,6 +198,19 @@ describe('envelope: a reveal spending an unencumbered witness program never bind
     })
 })
 
+describe('envelope: control block bounds', function (){
+    it('refuses a control block with a 129-element path', function (){
+        const c = witnessWithPath(F.subarray(1), B.subarray(1), 129)
+        assert.strictEqual(envelopeKeyBindsFunder(c.witness, c.spentScript, p2pkh(F), {}), false)
+    })
+
+    it('refuses a 34-byte control block', function (){
+        const c = witnessWithPath(F.subarray(1), B.subarray(1), 0)
+        c.witness[2] = Buffer.concat([c.witness[2], Buffer.from([0])])
+        assert.strictEqual(envelopeKeyBindsFunder(c.witness, c.spentScript, p2pkh(F), {}), false)
+    })
+})
+
 describe('envelope: every creator shape still decodes to its creator', function (){
     it('P2PKH and P2WPKH creators, under either key parity', async function (){
         const odd = [...Array(16).keys()].map(i => key('parity ' + i)).find(k => k[0] === 0x03)
@@ -212,5 +248,29 @@ describe('envelope: every creator shape still decodes to its creator', function 
         const funderScript = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), scriptTree: recovery, network: net }).output
         const c = envelopeCase({ funderScript, leafKey: F.subarray(1), siblings: recovery })
         assert.strictEqual(await decodeSource(c), c.funder)
+    })
+})
+
+describe('envelope: the BIP86 key binding needs no ECC library hook', function (){
+    it("computes the same BIP86 output key as payments.p2tr", function (){
+        const expected = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), network: net }).pubkey
+        const funderScript = bitcoin.script.compile([bitcoin.opcodes.OP_1, expected])
+        const carrier = { key: F, keyHash: Buffer.from(bitcoin.crypto.hash160(F)) }
+        assert.strictEqual(carrierBindsFunder(carrier, funderScript, {}), true)
+    })
+
+    it('binds a BIP86 key in a bare process without initEccLib', function (){
+        const expected = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), network: net }).pubkey
+        const funderScript = bitcoin.script.compile([bitcoin.opcodes.OP_1, expected])
+        const child = `
+            const { carrierBindsFunder } = require('./src/XChainDecoder/source_resolution/carrier_key_binding.js')
+            const key = Buffer.from('${F.toString('hex')}', 'hex')
+            const script = Buffer.from('${Buffer.from(funderScript).toString('hex')}', 'hex')
+            if (!carrierBindsFunder({ key, keyHash: Buffer.alloc(20) }, script, {})) process.exit(1)
+        `
+        const result = childProcess.spawnSync(process.execPath, ['-e', child], {
+            cwd: process.cwd(), encoding: 'utf8',
+        })
+        assert.strictEqual(result.status, 0, result.stderr)
     })
 })
