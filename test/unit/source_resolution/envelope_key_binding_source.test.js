@@ -265,7 +265,7 @@ describe('envelope: the BIP86 key binding needs no ECC library hook', function (
         const child = `
             const { carrierBindsFunder } = require('./src/XChainDecoder/source_resolution/carrier_key_binding.js')
             const key = Buffer.from('${F.toString('hex')}', 'hex')
-            const script = Buffer.from('${funderScript.toString('hex')}', 'hex')
+            const script = Buffer.from('${Buffer.from(funderScript).toString('hex')}', 'hex')
             if (!carrierBindsFunder({ key, keyHash: Buffer.alloc(20) }, script, {})) process.exit(1)
         `
         const result = childProcess.spawnSync(process.execPath, ['-e', child], {
