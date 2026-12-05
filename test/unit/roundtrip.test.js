@@ -212,6 +212,9 @@ function registerCanonicalizeActionPayloadTests() {
         const result = canonicalizeActionPayload(payload)
         assert.strictEqual(result.isKnown, true)
         assert.strictEqual(result.actionName, 'SEND')
+        // Canonical name bytes are ASCII; everything after the FIRST pipe
+        // (including the invalid 0xff byte and the second, literal pipe)
+        // must be byte-for-byte the original tail, untouched.
         const expectedTail = payload.subarray(payload.indexOf(0x7c))
         const actualTail = result.buffer.subarray(result.buffer.indexOf(0x7c))
         assert.ok(actualTail.equals(expectedTail),
@@ -238,6 +241,8 @@ function registerCanonicalizeActionPayloadTests() {
     })
 
     it('agrees with the confirmed-block strict/lenient string-decode contract for a valid alias payload', () => {
+        // Mirrors what the confirmed-block gate does after canonicalization:
+        // decode the returned buffer, falling back to lenient on invalid UTF-8.
         const strictDecoder = new TextDecoder('utf-8', { fatal: true })
         const canonical = canonicalizeActionPayload(Buffer.from('CAST|hello world', 'utf8'))
         const decoded = strictDecoder.decode(canonical.buffer)
