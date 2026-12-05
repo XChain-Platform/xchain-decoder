@@ -11,10 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Dormant mainnet decoder gates are armed.
+- Carrier walk-back key binding activates at the 1.0.0 testnet heights.
 
 ### Changed
 - Activation-gated tests are neutral to arming.
 - The log shipper test is split into named cases.
+- Round-trip tests pin the trailing KEY_PROOF on STAKE and DELEGATE.
 
 ### Fixed
 - Stale reorg halt history is cleared on every in-process halt.
