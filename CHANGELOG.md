@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+### Added
+- Dormant mainnet decoder gates are armed.
+
+### Changed
+- Activation-gated tests are neutral to arming.
+- The log shipper test is split into named cases.
+
+### Fixed
+- Stale reorg halt history is cleared on every in-process halt.
+- Blank mempool seen-row ordering is fixed.
+- BTC testnet dispensers are purged at the 5006 depth.
+- Older decoder databases rebaseline comment-only migration checksum revisions.
+
+### Security
+- Source walk-back is bound to the carrier key.
+- A committed Taproot output is required before an envelope is bound, and Taproot carrier funders are bound.
+- Oversized bodies are rejected and every listener is bounded.
+- Chunk-marker reassembly is bounded to one pass over the inputs.
+- Log scrubbing now covers headers objects and more secret shapes.
+
 ## [0.28.0] - 2026-11-22
 
 ### Changed
