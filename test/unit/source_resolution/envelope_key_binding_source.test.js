@@ -236,6 +236,22 @@ describe('envelope: every creator shape still decodes to its creator', function 
         assert.strictEqual(await decodeSource(c), c.funder)
     })
 
+    it('an untweaked MuSig2 account (output key is the leaf key)', async function (){
+        const funderScript = bitcoin.payments.p2tr({ pubkey: F.subarray(1), network: net }).output
+        const c = envelopeCase({ funderScript, leafKey: F.subarray(1) })
+        assert.strictEqual(await decodeSource(c), c.funder)
+    })
+
+    it('a 2-of-3 account whose recovery leaves sit beside the envelope leaf', async function (){
+        const recovery = [{ output: leafScript(key('agent recovery').subarray(1)) },
+            { output: leafScript(key('daemon recovery').subarray(1)) }]
+        const funderScript = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), scriptTree: recovery, network: net }).output
+        const c = envelopeCase({ funderScript, leafKey: F.subarray(1), siblings: recovery })
+        assert.strictEqual(await decodeSource(c), c.funder)
+    })
+})
+
+describe('envelope: the BIP86 key binding needs no ECC library hook', function (){
     it("computes the same BIP86 output key as payments.p2tr", function (){
         const expected = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), network: net }).pubkey
         const funderScript = bitcoin.script.compile([bitcoin.opcodes.OP_1, expected])
@@ -256,19 +272,5 @@ describe('envelope: every creator shape still decodes to its creator', function 
             cwd: process.cwd(), encoding: 'utf8',
         })
         assert.strictEqual(result.status, 0, result.stderr)
-    })
-
-    it('an untweaked MuSig2 account (output key is the leaf key)', async function (){
-        const funderScript = bitcoin.payments.p2tr({ pubkey: F.subarray(1), network: net }).output
-        const c = envelopeCase({ funderScript, leafKey: F.subarray(1) })
-        assert.strictEqual(await decodeSource(c), c.funder)
-    })
-
-    it('a 2-of-3 account whose recovery leaves sit beside the envelope leaf', async function (){
-        const recovery = [{ output: leafScript(key('agent recovery').subarray(1)) },
-            { output: leafScript(key('daemon recovery').subarray(1)) }]
-        const funderScript = bitcoin.payments.p2tr({ internalPubkey: F.subarray(1), scriptTree: recovery, network: net }).output
-        const c = envelopeCase({ funderScript, leafKey: F.subarray(1), siblings: recovery })
-        assert.strictEqual(await decodeSource(c), c.funder)
     })
 })
