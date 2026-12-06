@@ -17,6 +17,7 @@
 const assert = require('assert');
 const sinon = require('sinon');
 const { createMempoolMethods } = require('../../src/api');
+const XChainDecoder = require('../../src/XChainDecoder');
 
 let clock;
 let previousTtl;
@@ -116,6 +117,53 @@ async function sharesConcurrentRefresh(){
     assert.deepStrictEqual(replies.map(reply => reply.rows[0].tx_hash), ['aa', 'aa']);
 }
 
+async function runTwoNullParsePolls(nodeTxid, parsedTxid, ins){
+    const decoder = new XChainDecoder(
+        'litecoin-regtest', 'h', '0', 'db', 'u', 'p', 'h', '0', 'u', 'p', false, null
+    );
+    const stored = new Map();
+    let fetched = 0;
+    let parseCalls = 0;
+    decoder.mempoolDb = {
+        getAllOpenDispenserAddresses: async () => new Set(),
+        deleteAndCompareTxsNotInList: async (list) => {
+            const remaining = list.filter(hash => !stored.has(hash));
+            list.length = 0;
+            remaining.forEach(hash => list.push(hash));
+            return { transactionsDeleted: 0 };
+        },
+        insertMempoolTransaction: async (row) => { stored.set(row.hash, row); return true; }
+    };
+    decoder.connector = {
+        getRawMempool: async () => [nodeTxid],
+        getRawTransactions: async (chunk) => { fetched += chunk.length; return chunk.map(() => 'hex'); }
+    };
+    decoder.xchainBlockDecoder = {
+        transactionFromHex: () => ({ ins, getId: () => parsedTxid })
+    };
+    decoder.parseTransaction = async () => { parseCalls++; return null; };
+
+    await decoder.updateMempool();
+    await decoder.updateMempool();
+    return { decoder, fetched, parseCalls, stored };
+}
+
+async function storesNullParseAsSeenOnlyAfterTxidCheck(){
+    for (const ins of [[], [{}]]) {
+        const result = await runTwoNullParsePolls('listed-txid', 'listed-txid', ins);
+        assert.strictEqual(result.fetched, 1, 'a blank seen-set row must prevent a second fetch');
+        assert.deepStrictEqual(result.stored.get('listed-txid'), {
+            hash: 'listed-txid', source: null, destination: null, amount: null,
+            fee: 0, data: '', raw_data: null
+        });
+    }
+
+    const mismatch = await runTwoNullParsePolls('listed-txid', 'different-txid', []);
+    assert.strictEqual(mismatch.stored.size, 0, 'a txid mismatch must not write a seen-set row');
+    assert.strictEqual(mismatch.parseCalls, 0, 'a txid mismatch must not reach parsing');
+    assert.strictEqual(mismatch.decoder.parseErrors, 2, 'each mismatched poll must be counted');
+}
+
 describe('getmempool stale reads', function () {
     beforeEach(function () {
         previousTtl = process.env.GETMEMPOOL_CACHE_MS;
@@ -134,4 +182,5 @@ describe('getmempool stale reads', function () {
     it('serves the last good snapshot as stale and retries immediately after a failed refresh', servesStaleSnapshotAndRetries);
     it('reports a stale empty fallback when the first read fails without a prior good timestamp', reportsStaleEmptyFallback);
     it('shares one database refresh across concurrent callers', sharesConcurrentRefresh);
+    it('stores null parses as seen only after their txid matches', storesNullParseAsSeenOnlyAfterTxidCheck);
 });

@@ -12,10 +12,15 @@
       "Database error-path transactionConnection branches createAddress: swallows INSERT error even with active transactionConnection": "Database error-path transactionConnection branches createAddress: rethrows an INSERT error inside an active transaction so the block rolls back"
     },
     "test/unit/dispenser_address_id_collapse_activation.test.js": {
-      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet and testnet inert while regtest is genesis-active": "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable"
+      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet and testnet inert while regtest is genesis-active": "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable",
+      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable": "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day"
+    },
+    "test/unit/dispenser_cancel_grace_parent_floor_activation.test.js": {
+      "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable": "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day"
     },
     "test/unit/dispenser_purge_grace_activation.test.js": {
-      "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet and testnet unarmed while regtest is genesis-active": "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet unarmed and regtest genesis-active while testnet is armable"
+      "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet and testnet unarmed while regtest is genesis-active": "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet unarmed and regtest genesis-active while testnet is armable",
+      "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet unarmed and regtest genesis-active while testnet is armable": "DISPENSER_PURGE_GRACE_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day"
     },
     "test/unit/fee_destination.test.js": {
       "resolveFeeDestination @unit honors an env override on regtest ONLY": "resolveFeeDestination @unit ignores a bare env override on regtest too, so capture and indexer validation resolve one address"
@@ -29,6 +34,9 @@
     "test/unit/security/configuration/dependency_advisories.test.js": {
       "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 10.2.5": "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 11.0.9",
       "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 10.2.5": "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 11.0.9"
+    },
+    "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": {
+      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address yields a null source, not a crash": "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address never becomes the source, and does not crash"
     }
   }
 }

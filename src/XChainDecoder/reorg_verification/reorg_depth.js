@@ -41,6 +41,8 @@ function refuseHaltedRollback(){
     // Mirror the durable marker into the in-memory health state so the health
     // surface agrees with the abort even before the next TTL probe.
     this.reorgHalted = true
+    this.reorgHaltClearedAt = null
+    this.reorgHaltClearedReason = null
     this.reorgHaltCheckedAt = Date.now()
     // Both recoveries are named, because which one applies turns on what the halt
     // left above the tip, and this guard runs before anything is counted. The park

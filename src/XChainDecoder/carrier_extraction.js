@@ -70,6 +70,7 @@ function captureOutputAddress(nextOutput, txOutputIndex, nextTxId, openDispenser
 }
 
 function readP2shChunks(transaction, nextTxId, nextDataBuffer){
+    const pieces = nextDataBuffer.length > 0 ? [nextDataBuffer] : []
     for (let txInputIndex=0;txInputIndex < transaction.ins.length;txInputIndex++){
         let nextInput = transaction.ins[txInputIndex]
         try {
@@ -78,7 +79,7 @@ function readP2shChunks(transaction, nextTxId, nextDataBuffer){
             let decodedRedeemScript = decompileScript(decodedScriptSig[2])
             if (!decodedRedeemScript || decodedRedeemScript.length < 1 || !isBytes(decodedRedeemScript[0])) continue
             let decodedData = decodedRedeemScript[0]
-            nextDataBuffer = Buffer.concat([nextDataBuffer,decodedData])
+            pieces.push(decodedData)
         } catch (e) {
             this.parseErrors++
             logger.error(formatLogLine(`P2SH data extraction failed for input ${txInputIndex} of tx ${nextTxId}:`, e))
@@ -91,10 +92,11 @@ function readP2shChunks(transaction, nextTxId, nextDataBuffer){
             throw new Error(`P2SH data extraction failed for input ${txInputIndex} of tx ${nextTxId}: ${e && e.message ? e.message : e}`)
         }
     }
-    return nextDataBuffer
+    return Buffer.concat(pieces)
 }
 
 function readP2wshChunks(transaction, nextTxId, nextDataBuffer){
+    const pieces = nextDataBuffer.length > 0 ? [nextDataBuffer] : []
     for (let txInputIndex=0;txInputIndex < transaction.ins.length;txInputIndex++){
         let nextInput = transaction.ins[txInputIndex]
         try {
@@ -109,7 +111,7 @@ function readP2wshChunks(transaction, nextTxId, nextDataBuffer){
             let decodedRedeemScript = decompileScript(nextInput["witness"][2])
             if (!decodedRedeemScript || decodedRedeemScript.length < 1 || !isBytes(decodedRedeemScript[0])) continue
             let decodedData = decodedRedeemScript[0]
-            nextDataBuffer = Buffer.concat([nextDataBuffer,decodedData])
+            pieces.push(decodedData)
         } catch (e) {
             this.parseErrors++
             logger.error(formatLogLine(`P2WSH data extraction failed for input ${txInputIndex} of tx ${nextTxId}:`, e))
@@ -122,11 +124,11 @@ function readP2wshChunks(transaction, nextTxId, nextDataBuffer){
             throw new Error(`P2WSH data extraction failed for input ${txInputIndex} of tx ${nextTxId}: ${e && e.message ? e.message : e}`)
         }
     }
-    return nextDataBuffer
+    return Buffer.concat(pieces)
 }
 
 function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInputTxId, carrier){
-    let { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId } = carrier
+    let { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache } = carrier
     let dataWithoutObfuscation = yield this.removeObfuscation(decompiledScript[1], firstInputTxId)
 
     if (dataWithoutObfuscation != null){
@@ -140,7 +142,9 @@ function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInpu
             // the payload chunks live in the inputs' redeem scripts.
             if (dataWithoutObfuscation.subarray(MAGIC_WORD.length).equals(P2SH_BUFFER)){
                 p2shFundingTxId = firstInputTxId // commit tx carrying any native-coin fee output
-                nextDataBuffer = readP2shChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                if (!chunkCache.p2sh)
+                    chunkCache.p2sh = readP2shChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                nextDataBuffer = chunkCache.p2sh
 
             // P2WSH chunk carrier: same shape as P2SH, chunks in the witness.
             } else if (dataWithoutObfuscation.subarray(MAGIC_WORD.length).equals(P2WSH_BUFFER)){
@@ -166,7 +170,9 @@ function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInpu
                 // Against chain-realistic input it is a strict no-op: a non-segwit
                 // transaction carries no witness stack, so every input already failed
                 // the shape check below and nextDataBuffer already stayed empty.
-                nextDataBuffer = readP2wshChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                if (!chunkCache.p2wsh)
+                    chunkCache.p2wsh = readP2wshChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                nextDataBuffer = chunkCache.p2wsh
             } else {
                 nextDataBuffer = Buffer.concat([nextDataBuffer,dataWithoutObfuscation.subarray(MAGIC_WORD.length)])
             }
@@ -211,6 +217,8 @@ function* readMultisignCarrier(decompiledScript, firstInputTxId, carrier){
 
 function* scanOutputs(transaction, openDispenserAddresses, nextTxId, firstInputTxId, dispenseOutputs, paymentOutputs, scan){
     let { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized } = scan
+    const dataPieces = dataBuffer.length > 0 ? [dataBuffer] : []
+    const chunkCache = Object.create(null)
     for (let txOutputIndex=0;txOutputIndex < transaction.outs.length;txOutputIndex++){
         // Invariant guard: a real on-chain output index must stay below FUNDING_VOUT_BASE
         // so it can never collide with an attributed funding fee output stored at
@@ -232,7 +240,7 @@ function* scanOutputs(transaction, openDispenserAddresses, nextTxId, firstInputT
                 (decompiledScript.length == 2)
                 && (decompiledScript[0] == bitcoin.opcodes.OP_RETURN)
             ){
-                ;({ nextDataBuffer, otherCarrierRecognized, p2shFundingTxId } = yield* readOpReturnCarrier.call(this, transaction, decompiledScript, nextTxId, firstInputTxId, { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId }))
+                ;({ nextDataBuffer, otherCarrierRecognized, p2shFundingTxId } = yield* readOpReturnCarrier.call(this, transaction, decompiledScript, nextTxId, firstInputTxId, { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache }))
             } else
             // MULTISIGN carrier
             if (
@@ -248,9 +256,10 @@ function* scanOutputs(transaction, openDispenserAddresses, nextTxId, firstInputT
         }
 
         if (nextDataBuffer.length > 0){
-            dataBuffer = Buffer.concat([dataBuffer,nextDataBuffer])
+            dataPieces.push(nextDataBuffer)
         }
     }
+    dataBuffer = Buffer.concat(dataPieces)
     return { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized }
 }
 

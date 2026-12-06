@@ -54,6 +54,10 @@ describe('Database.migrationMode() @regression', function () {
 
     it('a non-auto/manual value falls through to manual', function () {
         assert.strictEqual(modeOf('-- xchain:migration mode=yolo\n'), 'manual');
+        for(const value of ['auto|manual', 'auto-after-review', 'auto,manual', 'auto/manual', 'auto?'])
+            assert.strictEqual(modeOf('-- xchain:migration mode=' + value + '\nSELECT 1;'), 'manual');
+        assert.strictEqual(modeOf(
+            '-- xchain:migration mode=auto deploy-precondition=required\nSELECT 1;'), 'auto');
     });
 
     it('does not let a tag below the first SQL statement arm auto-apply (prologue window only)', function () {

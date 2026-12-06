@@ -24,6 +24,7 @@ const bitcoin = require('bitcoinjs-lib')
 const { format: formatLogLine } = require('node:util')
 const { logger, COINBASE_PREV_TXID } = require('./constants.js')
 const { P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION } = require('../protocol/constants/activation.js')
+const { carrierKeyBindingActive, spentCarrier, carrierBindsFunder } = require('./source_resolution/carrier_key_binding.js')
 
 function* fetchPrevoutTransaction(txId, outputIndex){
     // A prevout lookup that FAILS is not a prevout that does not exist. Swallowing
@@ -87,6 +88,18 @@ function p2wshWalkbackEnabled(decoder, blockHeight){
         && typeof blockHeight === 'number'
         && blockHeight >= activation
     return !gateActive
+}
+
+// The output whose address is the source once the walk-back is key-bound. The funder
+// is taken only when input 0 spends an encoder carrier whose CHECKSIG key controls
+// the funder (carrierBindsFunder): consensus has then proved the funder's key signed this spend. Anything
+// else (a wallet's P2SH-P2WPKH, a single-key P2WSH, a carrier naming another key)
+// stays attributed to the script-hash output it spends, which holds no tokens.
+function* keyBoundFundingOutput(outputTransaction, spentOutput, carrierType, spendingInput){
+    const carrier = spentCarrier(spendingInput, carrierType, spentOutput.script)
+    if (!carrier) return spentOutput
+    const funding = yield* fetchCommitFundingOutput.call(this, outputTransaction)
+    return funding && carrierBindsFunder(carrier, funding.script, outputTransaction.ins[0]) ? funding : spentOutput
 }
 
 function* fetchCommitFundingOutput(outputTransaction){
@@ -178,7 +191,7 @@ function candidatePubkeyFromInput(input){
     return null
 }
 
-function* resolveSourceFromOutput(txId, outputIndex, capture, blockHeight){
+function* resolveSourceFromOutput(txId, outputIndex, capture, blockHeight, spendingInput){
     let source = null
     let output = null
     let outputTransaction = null
@@ -204,7 +217,11 @@ function* resolveSourceFromOutput(txId, outputIndex, capture, blockHeight){
         const carrierType = revealCarrierType(script)
         if (carrierType === 'p2sh'
             || (carrierType === 'p2wsh' && p2wshWalkbackEnabled(this, blockHeight))){
-            output = yield* fetchCommitFundingOutput.call(this, outputTransaction)
+            // A caller that passes no spending input keeps the unbound walk-back; the
+            // block and mempool parse paths always pass input 0.
+            output = (spendingInput && carrierKeyBindingActive(this, blockHeight))
+                ? yield* keyBoundFundingOutput.call(this, outputTransaction, output, carrierType, spendingInput)
+                : yield* fetchCommitFundingOutput.call(this, outputTransaction)
         }
 
 
@@ -272,13 +289,15 @@ module.exports = {
     // a widened return value on purpose: the return contract (a source address or null)
     // is stubbed and asserted across the suite, and a caller that ignores `capture`
     // behaves exactly as before.
-    async getSourceFromOutput(txId, outputIndex, capture = null, blockHeight){
+    // `spendingInput` is the input that spends this output (the transaction's input 0);
+    // it lets the key-bound walk-back check the script that input reveals.
+    async getSourceFromOutput(txId, outputIndex, capture = null, blockHeight, spendingInput = null){
         // The lookup steps are generators that yield each node read to this
         // loop, so the method suspends only while a read is pending, once per
         // read, and the decode and walk-back after a read run in the same
         // stretch. An async helper awaited here would add a suspension after
         // each read settles.
-        const steps = resolveSourceFromOutput.call(this, txId, outputIndex, capture, blockHeight)
+        const steps = resolveSourceFromOutput.call(this, txId, outputIndex, capture, blockHeight, spendingInput)
         let next = steps.next()
         while (!next.done){
             let settled

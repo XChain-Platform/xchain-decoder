@@ -182,6 +182,76 @@ describe('ACTION-name alias round-trip', () => {
 
 })
 
+function assertKeyProofFieldsPreserved() {
+    const expected = '2ba151b683ee137e1cc6add5ee8f621862fb7eafa5fc5f74226c3c244093e1dfc25991f6dc666d8c7093dd452c176236f2e5fb59717e9df3d0cd9a9be94b7d08'
+    const seedInfo = Buffer.from('302e020100300506032b657004220420', 'hex')
+    const key = crypto.createPrivateKey({ key: Buffer.concat([seedInfo, Buffer.alloc(32, 1)]), format: 'der', type: 'pkcs8' })
+    const message = 'XCHAIN-KEY-PROOF|1|regtest|BTC|bcrt1qtestsource0000000000000000000000000|STAKE|1'
+    const proof = crypto.sign(null, Buffer.from(message, 'utf8'), key).toString('hex')
+    const pubkey = '8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c'
+    assert.strictEqual(proof, expected)
+    const wires = [
+        `STAKE|1|1|${pubkey}|${proof}`,
+        `STAKE|3|1|${pubkey}|7|TOK|${proof}`,
+        `DELEGATE|0|${pubkey}|${proof}`,
+        `DELEGATE|1|${pubkey}|7|TOK|${proof}`,
+    ]
+    for (const wire of wires) {
+        const result = canonicalizeActionPayload(Buffer.from(wire, 'utf8'))
+        assert.strictEqual(result.isKnown, true)
+        assert.strictEqual(result.buffer.toString('utf8'), wire)
+    }
+}
+
+function registerCanonicalizeActionPayloadTests() {
+    it('preserves bytes after the first pipe verbatim, including invalid UTF-8', () => {
+        const payload = Buffer.concat([
+            Buffer.from('TRANSFER|', 'utf8'),
+            Buffer.from([0xff, 0x41, 0x7c, 0x42]) // invalid start byte, 'A', '|', 'B'
+        ])
+        const result = canonicalizeActionPayload(payload)
+        assert.strictEqual(result.isKnown, true)
+        assert.strictEqual(result.actionName, 'SEND')
+        // Canonical name bytes are ASCII; everything after the FIRST pipe
+        // (including the invalid 0xff byte and the second, literal pipe)
+        // must be byte-for-byte the original tail, untouched.
+        const expectedTail = payload.subarray(payload.indexOf(0x7c))
+        const actualTail = result.buffer.subarray(result.buffer.indexOf(0x7c))
+        assert.ok(actualTail.equals(expectedTail),
+            'post-pipe bytes must survive canonicalization unmodified, even when not valid UTF-8')
+    })
+
+    it('tokenizes on the FIRST pipe only (a literal pipe in the payload is not re-split)', () => {
+        const result = canonicalizeActionPayload(Buffer.from('MSG|a|b|c', 'utf8'))
+        assert.strictEqual(result.buffer.toString('utf8'), 'MESSAGE|a|b|c')
+    })
+
+    it('an unknown ACTION name is reported but the buffer is returned unmodified', () => {
+        const original = Buffer.from('NOTREAL|1|2', 'utf8')
+        const result = canonicalizeActionPayload(original)
+        assert.strictEqual(result.isKnown, false)
+        assert.strictEqual(result.rawActionName, 'NOTREAL')
+        assert.ok(result.buffer.equals(original))
+    })
+
+    it('a bare name with no pipe at all is handled (whole buffer is the name)', () => {
+        const result = canonicalizeActionPayload(Buffer.from('DROP', 'utf8'))
+        assert.strictEqual(result.isKnown, true)
+        assert.strictEqual(result.buffer.toString('utf8'), 'AIRDROP')
+    })
+
+    it('agrees with the confirmed-block strict/lenient string-decode contract for a valid alias payload', () => {
+        // Mirrors what the confirmed-block gate does after canonicalization:
+        // decode the returned buffer, falling back to lenient on invalid UTF-8.
+        const strictDecoder = new TextDecoder('utf-8', { fatal: true })
+        const canonical = canonicalizeActionPayload(Buffer.from('CAST|hello world', 'utf8'))
+        const decoded = strictDecoder.decode(canonical.buffer)
+        assert.strictEqual(decoded, 'BROADCAST|hello world')
+    })
+
+    it('preserves trailing KEY_PROOF fields on key-claiming actions', assertKeyProofFieldsPreserved)
+}
+
 // canonicalizeActionPayload is the single shared implementation behind
 // both the confirmed-block and mempool decode gates. These pin its
 // byte-level contract directly, including the case two separate
@@ -198,50 +268,5 @@ describe('ACTION-name alias round-trip', () => {
         sinon.restore()
     })
 
-    describe('canonicalizeActionPayload (shared helper)', () => {
-        it('preserves bytes after the first pipe verbatim, including invalid UTF-8', () => {
-            const payload = Buffer.concat([
-                Buffer.from('TRANSFER|', 'utf8'),
-                Buffer.from([0xff, 0x41, 0x7c, 0x42]) // invalid start byte, 'A', '|', 'B'
-            ])
-            const result = canonicalizeActionPayload(payload)
-            assert.strictEqual(result.isKnown, true)
-            assert.strictEqual(result.actionName, 'SEND')
-            // Canonical name bytes are ASCII; everything after the FIRST pipe
-            // (including the invalid 0xff byte and the second, literal pipe)
-            // must be byte-for-byte the original tail, untouched.
-            const expectedTail = payload.subarray(payload.indexOf(0x7c))
-            const actualTail = result.buffer.subarray(result.buffer.indexOf(0x7c))
-            assert.ok(actualTail.equals(expectedTail),
-                'post-pipe bytes must survive canonicalization unmodified, even when not valid UTF-8')
-        })
-
-        it('tokenizes on the FIRST pipe only (a literal pipe in the payload is not re-split)', () => {
-            const result = canonicalizeActionPayload(Buffer.from('MSG|a|b|c', 'utf8'))
-            assert.strictEqual(result.buffer.toString('utf8'), 'MESSAGE|a|b|c')
-        })
-
-        it('an unknown ACTION name is reported but the buffer is returned unmodified', () => {
-            const original = Buffer.from('NOTREAL|1|2', 'utf8')
-            const result = canonicalizeActionPayload(original)
-            assert.strictEqual(result.isKnown, false)
-            assert.strictEqual(result.rawActionName, 'NOTREAL')
-            assert.ok(result.buffer.equals(original))
-        })
-
-        it('a bare name with no pipe at all is handled (whole buffer is the name)', () => {
-            const result = canonicalizeActionPayload(Buffer.from('DROP', 'utf8'))
-            assert.strictEqual(result.isKnown, true)
-            assert.strictEqual(result.buffer.toString('utf8'), 'AIRDROP')
-        })
-
-        it('agrees with the confirmed-block strict/lenient string-decode contract for a valid alias payload', () => {
-            // Mirrors what the confirmed-block gate does after canonicalization:
-            // decode the returned buffer, falling back to lenient on invalid UTF-8.
-            const strictDecoder = new TextDecoder('utf-8', { fatal: true })
-            const canonical = canonicalizeActionPayload(Buffer.from('CAST|hello world', 'utf8'))
-            const decoded = strictDecoder.decode(canonical.buffer)
-            assert.strictEqual(decoded, 'BROADCAST|hello world')
-        })
-    })
+    describe('canonicalizeActionPayload (shared helper)', registerCanonicalizeActionPayloadTests)
 })

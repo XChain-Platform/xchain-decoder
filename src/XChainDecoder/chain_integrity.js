@@ -164,8 +164,9 @@ module.exports = {
             parked_at:  this.reorgHaltParkedAt || null,
             parked_height: (this.reorgHaltParkedHeight === null || this.reorgHaltParkedHeight === undefined)
                 ? null : this.reorgHaltParkedHeight,
-            cleared_at:     this.reorgHaltClearedAt || null,
-            cleared_reason: this.reorgHaltClearedReason || null,
+            // Match the durable reader: a live halt never carries a clear.
+            cleared_at:     this.reorgHalted ? null : (this.reorgHaltClearedAt || null),
+            cleared_reason: this.reorgHalted ? null : (this.reorgHaltClearedReason || null),
             checked_at: this.reorgHaltCheckedAt || null,
             marker_persisted: (this.reorgHaltMarkerPersisted === null || this.reorgHaltMarkerPersisted === undefined)
                 ? null : !!this.reorgHaltMarkerPersisted

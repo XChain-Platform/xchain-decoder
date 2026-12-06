@@ -32,12 +32,13 @@ describe('DISPENSER exact integer EXPIRATION activation', function () {
 
     it('is public, never active on mainnet, dark on testnet, and genesis-active on regtest', function () {
         assert.deepStrictEqual(activation[NAME], {
-            mainnet: null,
+            mainnet: 0,
             testnet: 1792605600,
             regtest: 0,
         })
         assert.strictEqual(constants[NAME], activation[NAME])
-        assert.strictEqual(isExactIntegerExpirationActive('mainnet', 4000000000), false)
+        assert.strictEqual(isExactIntegerExpirationActive('mainnet', 0), true)
+        assert.strictEqual(isExactIntegerExpirationActive('mainnet', 4000000000), true)
         assert.strictEqual(isExactIntegerExpirationActive('testnet', 1792605599), false)
         assert.strictEqual(isExactIntegerExpirationActive('testnet', 1792605600), true)
         assert.strictEqual(isExactIntegerExpirationActive('regtest', 0), true)

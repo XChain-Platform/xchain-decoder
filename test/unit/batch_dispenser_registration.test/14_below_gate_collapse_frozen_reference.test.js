@@ -10,6 +10,10 @@
 
 const assert = require('assert')
 const { collapseDispenserRegistrations } = require('../../../src/protocol/batch_sub_command_capture.js')
+const { DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION } = require('../../../src/protocol/constants.js')
+
+const PREACTIVATION_NETWORK = 'testnet'
+const PREACTIVATION_BLOCK_TIME = DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION[PREACTIVATION_NETWORK] - 1
 
 // Frozen reference for the raw-address collapse every pre-gate block re-decodes with.
 // Never edit it: a different merge rule belongs behind a new activation gate, and this
@@ -53,7 +57,9 @@ function pick(random, pool){
 function assertMatchesFrozenReference(input){
     const snapshot = JSON.stringify(input)
     const expected = legacyRawAddressCollapse(input)
-    for (const actual of [collapseDispenserRegistrations(input), collapseDispenserRegistrations(input, 'mainnet', 1)]){
+    for (const actual of [collapseDispenserRegistrations(input), collapseDispenserRegistrations(
+        input, PREACTIVATION_NETWORK, PREACTIVATION_BLOCK_TIME
+    )]){
         assert.deepStrictEqual(actual, expected)
         assert.strictEqual(JSON.stringify(input), snapshot)
         if (Array.isArray(input))
@@ -82,7 +88,7 @@ describe('collapseDispenserRegistrations below the address-id gate', function ()
         ])
         assert.strictEqual(collapseDispenserRegistrations([
             { address: 'mA', expiration: 1 }, { address: 'ma', expiration: 2 }, { address: 'ma ', expiration: 3 },
-        ], 'mainnet', 1).length, 3)
+        ], PREACTIVATION_NETWORK, PREACTIVATION_BLOCK_TIME).length, 3)
     })
 
     it('matches the frozen raw-address reference across seeded random batches', function () {

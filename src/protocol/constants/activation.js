@@ -255,13 +255,13 @@ const DISPENSER_CANCEL_GRACE_ACTIVATION = {
 // armed at the cut's flag day under the ruling that every testnet gate arms.
 // Regtest is genesis-active so the grace-aware purge path is exercised there.
 const DISPENSER_PURGE_GRACE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
 
 const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -273,7 +273,7 @@ const DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION = {
 // first expiration through a duplicate-key insert. Arming changes persisted rows
 // and needs a fleet flag day plus a historical audit.
 const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
-    mainnet: 9999999999,
+    mainnet: 0,
     testnet: 1792454400,
     regtest: 0,
 };
@@ -296,7 +296,7 @@ const DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION = {
 // Regtest is genesis-active, as is the indexer's regtest row, so every regtest matrix
 // runs the exact path. Unknown networks and invalid block times fail closed.
 const EXACT_INTEGER_EXPIRATION_ACTIVATION = {
-    mainnet: null,
+    mainnet: 0,
     testnet: 1792605600,
     regtest: 0,
 };
@@ -320,7 +320,7 @@ const BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION = {
 const ENVELOPE_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // Makes a recognized payload-free carrier count in mixed-carrier arbitration. This is
@@ -328,9 +328,9 @@ const ENVELOPE_RECOGNITION_ACTIVATION = {
 // Mainnet stays unpinned pending an operator decision; testnet and regtest start at
 // genesis. Deploy every decoder before pinning a mainnet height.
 const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
-    BTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    LTC:  { mainnet: null, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: null },
+    BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: null },
 };
 
 // Stops walking back through OP_0 <32-byte> outputs on chains without segwit.
@@ -339,7 +339,23 @@ const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
 const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: null, regtest: 0 },
+};
+
+// Binds the P2SH/P2WSH source walk-back to the carrier key. Before it, any
+// input 0 spending a script-hash output resolved to whoever funded that output, so
+// anyone paid by an address into a P2SH or P2WSH script could act as that address.
+// At/above this local height the walk-back runs only when input 0 reveals the
+// encoder's chunk-carrier script and that script's key hash is the funder's own
+// P2PKH or P2WPKH hash; otherwise the source is the script-hash address spent.
+// The same rule binds a Taproot envelope's leaf key to the commit's funder. Mainnet is
+// genesis-active because the 1.0.0 reindex replays it under the prelaunch gate.
+// Testnet arms with the release's other new gates, about a day above the tips read
+// 2026-12-05 (BTC 164858, LTC 5106044, DOGE 68136992).
+const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
+    BTC:  { mainnet: 0, testnet: 165450, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 5155700, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
 };
 
 module.exports = {
@@ -364,4 +380,5 @@ module.exports = {
     ENVELOPE_RECOGNITION_ACTIVATION,
     ENVELOPE_CARRIER_RECOGNITION_ACTIVATION,
     P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
+    CARRIER_WALKBACK_KEY_BINDING_ACTIVATION,
 };

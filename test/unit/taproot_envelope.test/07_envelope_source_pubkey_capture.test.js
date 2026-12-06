@@ -53,8 +53,13 @@ function captureRig(commitWitness) {
     fundingTx.outs[0].script = bitcoin.payments.p2wpkh({ pubkey: FUNDER_KEY }).output
     const commitTx = buildCommitTx(fundingTx)
     commitTx.ins[0].witness = commitWitness || [Buffer.alloc(72, 0x30), FUNDER_KEY]
-    const script = makeEnvelopeScript(PAYLOAD_20)
-    const revealTx = buildRevealTx(commitTx, script)
+    // The leaf names the funder's key, as an encoder-built envelope does.
+    const script = makeEnvelopeScript(PAYLOAD_20, { xonly: FUNDER_KEY.subarray(1) })
+    // The commit output and control block commit to this leaf, as a real commit does.
+    const tap = bitcoin.payments.p2tr({ internalPubkey: FUNDER_KEY.subarray(1), scriptTree: { output: script },
+        redeem: { output: script, redeemVersion: 0xc0 } })
+    commitTx.outs[0].script = tap.output
+    const revealTx = buildRevealTx(commitTx, script, { control: Buffer.from(tap.witness[tap.witness.length - 1]) })
     wireConnector(decoder, [fundingTx, commitTx])
     const sourceAddr = bitcoin.address.fromOutputScript(fundingTx.outs[0].script, decoder.network)
     return { decoder, commitTx, script, revealTx, sourceAddr }
