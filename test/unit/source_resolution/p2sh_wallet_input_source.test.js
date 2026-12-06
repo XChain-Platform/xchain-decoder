@@ -169,9 +169,9 @@ function withRegtestHeight(height, run){
 describe('key-bound walk-back: activation map', function (){
     it('pins the activation map: regtest and mainnet at genesis, testnet at the release arming heights', function (){
         assert.deepStrictEqual(CARRIER_WALKBACK_KEY_BINDING_ACTIVATION, {
-            BTC:  { mainnet: 0, testnet: 165100, regtest: 0 },
-            LTC:  { mainnet: 0, testnet: 5127700, regtest: 0 },
-            DOGE: { mainnet: 0, testnet: 68143300, regtest: 0 },
+            BTC:  { mainnet: 0, testnet: 165450, regtest: 0 },
+            LTC:  { mainnet: 0, testnet: 5155700, regtest: 0 },
+            DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
         })
     })
 })

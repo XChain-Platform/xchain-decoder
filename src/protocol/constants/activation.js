@@ -353,9 +353,9 @@ const P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION = {
 // Testnet arms with the release's other new gates, about a day above the tips read
 // 2026-12-05 (BTC 164858, LTC 5106044, DOGE 68136992).
 const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
-    BTC:  { mainnet: 0, testnet: 165100, regtest: 0 },
-    LTC:  { mainnet: 0, testnet: 5127700, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: 68143300, regtest: 0 },
+    BTC:  { mainnet: 0, testnet: 165450, regtest: 0 },
+    LTC:  { mainnet: 0, testnet: 5155700, regtest: 0 },
+    DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
 };
 
 module.exports = {
