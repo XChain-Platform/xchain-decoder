@@ -46,6 +46,7 @@ describe('decoder boot consensus-pin verification', function () {
         assert.deepStrictEqual(coins.verifyConsensusPin('mainnet'), { ok: true, skipped: false });
     });
 
+    // Flip one pinned consensus value for every coin, ensuring boot refuses each tampered constant before any initialization can proceed.
     for (const tick of coins.ALLOWED_COINS) {
         it(`refuses a tampered ${tick} mainnet consensus subset`, function () {
             const coinPath = require.resolve(`../../src/coins/${tick}.js`);
