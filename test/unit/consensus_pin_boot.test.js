@@ -14,8 +14,7 @@
  * Boot-time consensus-pin verification, mirroring the indexer's own boot check.
  * start() must call coins.verifyConsensusPin(<net>) fail-closed BEFORE any
  * DB work, so a partial/stale deploy with drifted coin files halts instead of
- * parsing on-chain bytes with divergent network params once a pin is armed.
- * The mainnet pin is null today, so the live check is a no-op.
+ * parsing on-chain bytes with divergent network params.
  */
 
 'use strict';
@@ -43,9 +42,33 @@ describe('decoder boot consensus-pin verification', function () {
         assert.strictEqual(makeDecoder('litecoin-testnet').consensusNetwork, 'testnet');
     });
 
-    it('verifyConsensusPin skips on the (currently null) mainnet pin', function () {
-        assert.deepStrictEqual(coins.verifyConsensusPin('mainnet'), { ok: true, skipped: true });
+    it('accepts the shipped mainnet coin files without skipping verification', function () {
+        assert.deepStrictEqual(coins.verifyConsensusPin('mainnet'), { ok: true, skipped: false });
     });
+
+    for (const tick of coins.ALLOWED_COINS) {
+        it(`refuses a tampered ${tick} mainnet consensus subset`, function () {
+            const coinPath = require.resolve(`../../src/coins/${tick}.js`);
+            const indexPath = require.resolve('../../src/coins');
+            const coinModule = require.cache[coinPath];
+            const indexModule = require.cache[indexPath];
+            const originalCoin = coinModule.exports;
+            const tampered = JSON.parse(JSON.stringify(originalCoin));
+            tampered.networks.mainnet.firstBlock += 1;
+            try {
+                coinModule.exports = tampered;
+                delete require.cache[indexPath];
+                const bootCoins = require('../../src/coins');
+                assert.throws(
+                    () => bootCoins.verifyConsensusPin('mainnet'),
+                    new RegExp(`CONSENSUS CONFIG PIN MISMATCH for ${tick}/mainnet`)
+                );
+            } finally {
+                coinModule.exports = originalCoin;
+                require.cache[indexPath] = indexModule;
+            }
+        });
+    }
 
     it('start() halts fail-closed on a pin mismatch, before any DB work', async function () {
         const stub = sinon.stub(coins, 'verifyConsensusPin')
