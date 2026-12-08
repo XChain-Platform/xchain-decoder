@@ -24,6 +24,7 @@ const { isOracleFeeCaptureActive, isOracleFeeSetCaptureActive, oracleAddressFrom
 const { logger, strictTextDecoder, lenientTextDecoder } = require('./constants.js')
 const { canonicalizeActionPayload } = require('./payload_helpers.js')
 const { MAX_ACTION_DATA_LENGTH } = require('../protocol/constants.js')
+const { logField } = require('../common/log_field.js')
 
 module.exports = {
     // For a P2SH/P2WSH reveal, the native-coin fee output lives on the funding (commit) transaction:
@@ -182,7 +183,7 @@ module.exports = {
                 // (addressRefFields.js `noCompact`), so this is a third-party composer or
                 // a historical replay.
                 this.parseErrors++
-                logger.error(`Oracle-fee output NOT captured for tx ${transactionHash}: compacted ORACLE_ADDRESS reference '${fields[ORACLE_ADDRESS_INDEX]}' cannot be resolved by the decoder, so the indexer will reject this dispenser create`)
+                logger.error(`Oracle-fee output NOT captured for tx ${transactionHash}: compacted ORACLE_ADDRESS reference '${logField(fields[ORACLE_ADDRESS_INDEX])}' cannot be resolved by the decoder, so the indexer will reject this dispenser create`)
                 return []
             }
             let createOracleAddress = oracleAddressFromCreate(fields)
@@ -325,7 +326,7 @@ module.exports = {
         // ours, so it is rejected without being recorded as an error against a user.
         if (!canonical.isKnown){
             this.parseErrors++
-            logger.error(rejectPrefix + `unknown ACTION name '${canonical.rawActionName.substring(0, 32)}'`)
+            logger.error(rejectPrefix + `unknown ACTION name '${logField(canonical.rawActionName.substring(0, 32))}'`)
             return { skip: !hasOutputs, data: "", rawData: null }
         }
 

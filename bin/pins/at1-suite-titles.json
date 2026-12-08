@@ -1664,6 +1664,9 @@
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate reads only OWN properties, so a prototype name is not a table hit",
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate rewrites the NAME and returns every later byte verbatim"
     ],
+    "5cbc3c828547bbdb": [
+      "decoder logger source guard passes every interpolated wire field through logField"
+    ],
     "5ccd38c73091aca6": [
       "a restart on a halted database parks unless it reads no rolled-back block above the tip a count of zero parses forward, as a halt with nothing rolled back always has",
       "a restart on a halted database parks unless it reads no rolled-back block above the tip a count that answers a non-count parks too",
@@ -3400,6 +3403,12 @@
       "Database#deleteBlockByIndex() throws on query error (propagates after rolling back)",
       "Database#deleteBlockByIndex() writes NO event when called without a block hash (non-reorg delete stays a plain delete)"
     ],
+    "d28a3050bbf044d5": [
+      "bounded log fields bounds a hostile 70000-character value and reports the cut",
+      "bounded log fields coerces null, undefined, Symbols, and Buffers without throwing",
+      "bounded log fields does not throw when value stringification throws",
+      "bounded log fields renders line breaks, tabs, ESC, and other controls as visible text"
+    ],
     "d2b5d30fc386f341": [
       "runMigrations() checks sql_mode on the migration connection @regression assertStrictSqlMode(conn) checks a caller-owned connection without releasing it",
       "runMigrations() checks sql_mode on the migration connection @regression checks the migration connection before GET_LOCK and applies the file on a strict session",
@@ -3635,6 +3644,12 @@
       "mempool first_seen DATETIME migration @regression baselines only when first_seen is already DATETIME",
       "mempool first_seen DATETIME migration @regression declares no TIMESTAMP column and declares first_seen DATETIME NOT NULL",
       "mempool first_seen DATETIME migration @regression is manual without a deploy precondition and orders the conversion statements"
+    ],
+    "de491d375dc57a79": [
+      "decoder wire fields in status logs bounds and escapes a hostile compacted GET_ADDRESS through create collection",
+      "decoder wire fields in status logs bounds and escapes a hostile compacted ORACLE_ADDRESS through fee resolution",
+      "decoder wire fields in status logs bounds and escapes a hostile expiration token through create collection",
+      "decoder wire fields in status logs escapes a hostile unknown ACTION name through stored-action construction"
     ],
     "de71dddc3a70f32b": [
       "Database schema-contract guards @regression accepts a pubkeys.pubkey wide enough for an uncompressed key",
@@ -4057,8 +4072,8 @@
   },
   "scripts": {
     "test": {
-      "fileCount": 282,
-      "titleCount": 2506,
+      "fileCount": 285,
+      "titleCount": 2515,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4205,6 +4220,9 @@
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
         "test/unit/litecoin_block.test.js": "5ecf90a69618e860",
+        "test/unit/log_field.test/01_log_field.test.js": "d28a3050bbf044d5",
+        "test/unit/log_field.test/02_decoder_log_field_handlers.test.js": "de491d375dc57a79",
+        "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",
@@ -4643,8 +4661,8 @@
       }
     },
     "test:unit": {
-      "fileCount": 282,
-      "titleCount": 2506,
+      "fileCount": 285,
+      "titleCount": 2515,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4791,6 +4809,9 @@
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
         "test/unit/litecoin_block.test.js": "5ecf90a69618e860",
+        "test/unit/log_field.test/01_log_field.test.js": "d28a3050bbf044d5",
+        "test/unit/log_field.test/02_decoder_log_field_handlers.test.js": "de491d375dc57a79",
+        "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",

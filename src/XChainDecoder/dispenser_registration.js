@@ -22,6 +22,7 @@ const { logger } = require('./constants.js')
 const { oracleAddressFromCreate, V0_GIVE_COIN_INDEX, V0_GET_COIN_INDEX, V0_GET_ADDRESS_INDEX, V0_EXPIRATION_INDEX, V2_EXPIRATION_INDEX } = require('../protocol/oracle_fee_output')
 const { isBatchSubCommandCaptureActive } = require('../protocol/batch_sub_command_capture')
 const { INDEX_ADDRESS_MAX_CHARS } = require('../db/constants.js')
+const { logField } = require('../common/log_field.js')
 const {
     hasValidExpirationToken,
     isExactIntegerExpirationActive,
@@ -165,7 +166,7 @@ function pushOperatingAddressCreate(getAddress, decodedDataSplit, expiration, di
         // otherwise valid, this delegated dispenser is simply not
         // registered.
         this.parseErrors++
-        logger.error(`Skipping dispenser in tx ${nextTransactionHash} (txIndex ${lastProcessedTxIndex}): unresolved compacted GET_ADDRESS reference '${getAddress}' - the decoder cannot resolve ^<id> address references, so this delegated dispenser was NOT registered`)
+        logger.error(`Skipping dispenser in tx ${nextTransactionHash} (txIndex ${lastProcessedTxIndex}): unresolved compacted GET_ADDRESS reference '${logField(getAddress)}' - the decoder cannot resolve ^<id> address references, so this delegated dispenser was NOT registered`)
     } else if (getAddress && !fitsIndexAddressColumn(getAddress)) {
         this.parseErrors++
         logger.error(`Skipping dispenser in tx ${nextTransactionHash} (txIndex ${lastProcessedTxIndex}): GET_ADDRESS does not fit index_addresses.address (${getAddress.length} UTF-16 units)`)
@@ -229,7 +230,7 @@ function pushV0DispenserCreate(decodedDataSplit, dispenserCreateCandidates, pars
     // rounding the wire value. Overflow and invalid spellings remain rejected.
     if (!hasValidExpirationToken(expirationToken, expiration, this.consensusNetwork, block.timestamp)) {
         this.parseErrors++
-        logger.error(`Skipping dispenser in tx ${nextTransactionHash}: invalid expiration value '${decodedDataSplit[V0_EXPIRATION_INDEX]}'`)
+        logger.error(`Skipping dispenser in tx ${nextTransactionHash}: invalid expiration value '${logField(decodedDataSplit[V0_EXPIRATION_INDEX])}'`)
     } else if (this.dispenserOpensForThisChain(giveCoin, getCoin)){
         pushOperatingAddressCreate.call(this, getAddress, decodedDataSplit, expiration, dispenserCreateCandidates, parseResult, nextTransactionHash, lastProcessedTxIndex)
     }
