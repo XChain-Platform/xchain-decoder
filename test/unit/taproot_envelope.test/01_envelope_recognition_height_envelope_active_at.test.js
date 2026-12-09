@@ -71,7 +71,7 @@ describe('Taproot envelope recognition', function () {
         it('DOGE has no envelope on any network, at any height (null = never)', function () {
             const decoder = createDecoder()
             decoder.coinTick = 'DOGE'
-            for (const [net, height] of Object.entries({ mainnet: 0, testnet: null, regtest: null })){
+            for (const [net, height] of Object.entries({ mainnet: null, testnet: null, regtest: null })){
                 decoder.consensusNetwork = net
                 assert.strictEqual(decoder.envelopeRecognitionHeight(), height)
                 assert.strictEqual(decoder.envelopeActiveAt(1000000000), height === 0)

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- DOGE mainnet returns no envelope or carrier activation height and remains inactive at every block height.
+
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

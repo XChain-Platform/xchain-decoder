@@ -172,7 +172,7 @@ describe('Taproot envelope recognition', function () {
             assert.deepStrictEqual(CONSTANTS.ENVELOPE_RECOGNITION_ACTIVATION, {
                 BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
                 LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-                DOGE: { mainnet: 0, testnet: null, regtest: null },
+                DOGE: { mainnet: null, testnet: null, regtest: null },
             })
         })
 
@@ -183,7 +183,7 @@ describe('Taproot envelope recognition', function () {
             assert.deepStrictEqual(CONSTANTS.ENVELOPE_CARRIER_RECOGNITION_ACTIVATION, {
                 BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
                 LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-                DOGE: { mainnet: 0, testnet: null, regtest: null },
+                DOGE: { mainnet: null, testnet: null, regtest: null },
             })
         })
     })
