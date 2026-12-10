@@ -320,17 +320,17 @@ const BATCH_SUBCOMMAND_OUTPUT_CAPTURE_ACTIVATION = {
 const ENVELOPE_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 960850, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 3153500, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: null, regtest: null },
+    DOGE: { mainnet: null, testnet: null, regtest: null },
 };
 
 // Makes a recognized payload-free carrier count in mixed-carrier arbitration. This is
 // separate because envelope recognition is already armed on BTC and LTC mainnet.
-// Mainnet stays unpinned pending an operator decision; testnet and regtest start at
-// genesis. Deploy every decoder before pinning a mainnet height.
+// Keep BTC and LTC genesis-active on every network. Keep DOGE null because it
+// has no envelope. Deploy every decoder before pinning a mainnet height.
 const ENVELOPE_CARRIER_RECOGNITION_ACTIVATION = {
     BTC:  { mainnet: 0, testnet: 0, regtest: 0 },
     LTC:  { mainnet: 0, testnet: 0, regtest: 0 },
-    DOGE: { mainnet: 0, testnet: null, regtest: null },
+    DOGE: { mainnet: null, testnet: null, regtest: null },
 };
 
 // Stops walking back through OP_0 <32-byte> outputs on chains without segwit.

@@ -22,12 +22,32 @@
       "Database.destructiveAutoStatement() storage engine @regression flags every ALTER TABLE that names an ENGINE, InnoDB included",
       "Database.destructiveAutoStatement() storage engine @regression keeps InnoDB and engine-less CREATE TABLE and unrelated ALTERs auto-eligible"
     ],
+    "04149459ac7befd7": [
+      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit ins[0] prevout index out of bounds yields a null source",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address never becomes the source, and does not crash",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal a failed commit fetch throws tagged rpcLookupFailure (retry, never a silent no-action)",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal an EMPTY commit fetch result throws tagged rpcLookupFailure (lookup failure, never absence)",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal attributes the source to the address funding the COMMIT (\u00a73.4)",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal decodes the golden action byte-identically with the envelope ceiling",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal is invisible below the flag height: no data, no RPC, legacy ceiling",
+      "Taproot envelope recognition parseTransaction: golden envelope reveal resolves commit fee outputs through the prefetched commit: ONE commit fetch total (\u00a73.5/\u00a73.8)"
+    ],
     "0421fc1806b28494": [
       "Database#parseExpectedIndexes() ignores CREATE INDEX text inside -- line comments",
       "Database#parseExpectedIndexes() ignores indexes declared for other tables",
       "Database#parseExpectedIndexes() parses a CREATE UNIQUE INDEX with a multi-column list",
       "Database#parseExpectedIndexes() parses a regular CREATE INDEX",
       "Database#parseExpectedIndexes() returns [] when no CREATE INDEX statements found"
+    ],
+    "052b5820aeec09d8": [
+      "observability log shipper credential scrub rework closes credential shapes the baseline grammar ships",
+      "observability log shipper credential scrub rework keeps the baseline output for key values that end at a comma or brace",
+      "observability log shipper credential scrub rework leaves posture warnings, auth gate notes and prose readable",
+      "observability log shipper credential scrub rework matches the baseline inline pass exactly on seeded random text",
+      "observability log shipper credential scrub rework pins the baseline key grammar the scrubber builds on",
+      "observability log shipper credential scrub rework redacts every key name and value form the baseline grammar redacts",
+      "observability log shipper credential scrub rework scrubs adversarial 64 KiB strings in linear time on the message and field paths",
+      "observability log shipper credential scrub rework scrubs credential text carried in string fields"
     ],
     "05b8d0b9317eedcf": [
       "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] AuxPoW section with nothing after it: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
@@ -179,7 +199,7 @@
       "Fuzz: DISPENSER parsing near-miss DISPENSER prefixes should not trigger insert for prefix=\"dispenser\"",
       "Fuzz: DISPENSER parsing random DISPENSER strings should handle 5000 random DISPENSER strings"
     ],
-    "09f6b21d4c9c4493": [
+    "0a9fc46fa0f6bb51": [
       "nodeReachabilityFrom() (the reducer both fields are derived from) clears the outage as soon as one attempt succeeds again",
       "nodeReachabilityFrom() (the reducer both fields are derived from) dates an outage from connector start when the node NEVER answered",
       "nodeReachabilityFrom() (the reducer both fields are derived from) dates an outage from the last success when there was one",
@@ -191,6 +211,8 @@
       "nodeReachabilityFrom() (the reducer both fields are derived from) treats a failure at the same instant as the last success as recovered",
       "the connector records both instants at its single POST choke point a failing POST stamps lastNodeFailAt and rethrows the original error",
       "the connector records both instants at its single POST choke point a successful POST stamps lastNodeOkAt and clears the verdict",
+      "the connector records both instants at its single POST choke point an HTTP 500 carrying a JSON-RPC error object counts as the node answering",
+      "the connector records both instants at its single POST choke point an HTTP 500 without a JSON-RPC error object still counts as a failed attempt",
       "the connector records both instants at its single POST choke point every RPC method reaches the recording site through rpcPost",
       "the connector records both instants at its single POST choke point starts with never-succeeded, never-failed and a start time",
       "the reachability fields ride the health payloads /live carries both keys against a decoder whose connector is an old stub",
@@ -359,6 +381,11 @@
       "decoder tx_index assignment does not depend on restart history a restart right after a block that ends in a skipped carrier keeps the consumed index",
       "decoder tx_index assignment does not depend on restart history control: a trailing skipped carrier consumes one tx_index on an unrestarted decoder"
     ],
+    "127ee7ed929b76ef": [
+      "decoder gate registry conformance fails when a decoder activation map is absent from the registry",
+      "decoder gate registry conformance keeps every exported decoder activation map in the canonical registry",
+      "decoder gate registry conformance pins the three previously unregistered decoder gate values"
+    ],
     "1305399f85b3d667": [
       "Fuzz: parseTransaction edge: transaction with no inputs should handle transaction with empty ins array"
     ],
@@ -441,10 +468,6 @@
       "Database#stripSqlLineComments() should strip a comment at the end of a line and preserve trailing newline",
       "Database#stripSqlLineComments() should strip a simple inline comment"
     ],
-    "14b08a9944b65284": [
-      "DISPENSER_PURGE_GRACE_ACTIVATION conformance is value-identical to the canonical map in xchain-documentation",
-      "DISPENSER_PURGE_GRACE_ACTIVATION conformance keeps mainnet unarmed and regtest genesis-active while testnet is armable"
-    ],
     "154009859620f098": [
       "Fuzz: parseTransaction edge: transaction with many outputs should handle transaction with 100 random outputs"
     ],
@@ -455,6 +478,14 @@
       "coverage ratchet floors keeps every floor within 1.5 points of its measured value",
       "coverage ratchet floors measures every owned source file in both coverage venues",
       "coverage ratchet floors ships the coverage:check script the CI coverage job invokes"
+    ],
+    "15f6bfac3d95a05e": [
+      "decoder boot consensus-pin verification accepts the shipped mainnet coin files without skipping verification",
+      "decoder boot consensus-pin verification derives the consensus network from the \"<fullname>-<network>\" key",
+      "decoder boot consensus-pin verification refuses a tampered BTC mainnet consensus subset",
+      "decoder boot consensus-pin verification refuses a tampered DOGE mainnet consensus subset",
+      "decoder boot consensus-pin verification refuses a tampered LTC mainnet consensus subset",
+      "decoder boot consensus-pin verification start() halts fail-closed on a pin mismatch, before any DB work"
     ],
     "16017180b90fb091": [
       "Boundary: Script Type Detection (S-1 through S-7) [REGRESSION P0] R-SCR-001 S-1: OP_RETURN with 0-byte push: removeObfuscation receives empty buffer",
@@ -617,6 +648,10 @@
       "XChainDecoder source walk-back that reaches a coinbase a real funding lookup failure is still tagged for the block retry",
       "XChainDecoder source walk-back that reaches a coinbase an envelope whose commit is a coinbase throws untagged without fetching the zero txid"
     ],
+    "20974148f49f2ca5": [
+      "chunk marker input extraction walks the P2SH input lane once while preserving repeated-marker bytes",
+      "chunk marker input extraction walks the P2WSH input lane once while preserving repeated-marker bytes"
+    ],
     "20a02f889b2e9582": [
       "XChainDecoder RPC-lookup + rollback-signal hardening block loop RPC-failure classification retries the block past TX_PARSE_MAX_RETRIES on tagged RPC failures, never quarantining",
       "XChainDecoder RPC-lookup + rollback-signal hardening findFundingFeeOutputs still returns [] for the deterministic no-fee-destination case",
@@ -636,16 +671,6 @@
       "BATCH dispenser registration the DISPENSER prefix carries its delimiter above the gate VALID_ACTION_NAMES holds no other name beginning DISPENSER",
       "BATCH dispenser registration the DISPENSER prefix carries its delimiter above the gate arms at the same instant as the sub-command walk"
     ],
-    "222d1bde1d8da99f": [
-      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit ins[0] prevout index out of bounds yields a null source",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal a commit-funding output with no representable address yields a null source, not a crash",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal a failed commit fetch throws tagged rpcLookupFailure (retry, never a silent no-action)",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal an EMPTY commit fetch result throws tagged rpcLookupFailure (lookup failure, never absence)",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal attributes the source to the address funding the COMMIT (\u00a73.4)",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal decodes the golden action byte-identically with the envelope ceiling",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal is invisible below the flag height: no data, no RPC, legacy ceiling",
-      "Taproot envelope recognition parseTransaction: golden envelope reveal resolves commit fee outputs through the prefetched commit: ONE commit fetch total (\u00a73.5/\u00a73.8)"
-    ],
     "2267962a8018027e": [
       "BATCH limit vendoring and cross-repo conformance tier 2: the post-flag rule set is the only one this decoder can ever see carries the weighting instants the sibling registers, per network",
       "BATCH limit vendoring and cross-repo conformance tier 2: the post-flag rule set is the only one this decoder can ever see never applies the budget where the indexer would not: capture is the narrower gate",
@@ -655,6 +680,25 @@
       "BATCH limit vendoring and cross-repo conformance tier 2: the post-flag rule set is the only one this decoder can ever see registers it at or below the indexer compiled consensus version",
       "BATCH limit vendoring and cross-repo conformance tier 2: the post-flag rule set is the only one this decoder can ever see registers it at or below the indexer compiled consensus version",
       "BATCH limit vendoring and cross-repo conformance tier 2: the post-flag rule set is the only one this decoder can ever see testnet and regtest have no such window: capture and weighting both arm at genesis"
+    ],
+    "2487f893148a838d": [
+      "decoder migration live-schema guard generated-column safety @regression allows cosmetic expression differences and equivalent generation kinds",
+      "decoder migration live-schema guard generated-column safety @regression keeps charset introducers significant in a generation expression",
+      "decoder migration live-schema guard generated-column safety @regression refuses expression rewrites, kind changes, conversions and unreadable clauses",
+      "decoder migration live-schema guard generated-column safety @regression still allows a restated expression whose keywords and functions match the stored form",
+      "decoder migration live-schema guard generated-column safety @regression treats a backticked reserved-word column as different from the bare keyword",
+      "decoder migration live-schema guard generated-column safety @regression treats bare NOT, BINARY and other reserved words as different from backticked columns",
+      "decoder migration live-schema guard qualified write target safety @regression classifies every schema-qualified write target as non-auto-eligible",
+      "decoder migration live-schema guard qualified write target safety @regression classifies qualified index targets after an index type and in a temporary drop list",
+      "decoder migration live-schema guard qualified write target safety @regression does not mistake dotted source columns for a qualified write target",
+      "decoder migration live-schema guard qualified write target safety @regression refuses a schema-qualified MODIFY before reading information_schema",
+      "decoder migration live-schema guard qualified write target safety @regression refuses a target it cannot prove bare, including non-ASCII schema names",
+      "decoder migration live-schema guard target and statement-order safety @regression accepts every committed auto migration under the ordered-statement rule",
+      "decoder migration live-schema guard target and statement-order safety @regression allows unrelated earlier clauses and a later ADD",
+      "decoder migration live-schema guard target and statement-order safety @regression leaves every committed auto migration auto-eligible under the qualified-target rule",
+      "decoder migration live-schema guard target and statement-order safety @regression refuses a MODIFY after a CREATE TABLE or ADD written without a space before the paren",
+      "decoder migration live-schema guard target and statement-order safety @regression refuses a MODIFY after an ALTER COLUMN or a table-wide change in the file",
+      "decoder migration live-schema guard target and statement-order safety @regression refuses a MODIFY that depends on an earlier statement in the file"
     ],
     "248c2e7fdd4b8d28": [
       "Fuzz: parseTransaction dispenser detection with various output types should handle 500 txs with dispenser-matching addresses"
@@ -846,6 +890,26 @@
       "registerDecoderMetrics() REORG_HALT gauges exports a parked halt beside the stale tip it causes",
       "registerDecoderMetrics() REORG_HALT gauges omits the halt flag until the first marker probe, then reports a clear decoder as 0"
     ],
+    "2db190b6fdc57686": [
+      "envelope: B reveals from a P2TR output F paid a Taproot funder whose key is not the leaf key does not bind",
+      "envelope: B reveals from a P2TR output F paid a leaf key off the curve does not crash and does not bind",
+      "envelope: B reveals from a P2TR output F paid decodes to F below the activation height",
+      "envelope: B reveals from a P2TR output F paid decodes to the P2TR address spent, not F, when active",
+      "envelope: a reveal spending an unencumbered witness program never binds P2SH(OP_1 <32>) with a P2TR victim",
+      "envelope: a reveal spending an unencumbered witness program never binds P2SH(OP_1 <32>) with a P2WPKH victim",
+      "envelope: a reveal spending an unencumbered witness program never binds a native version 2 program",
+      "envelope: a reveal spending an unencumbered witness program never binds a real P2TR output whose control block does not commit the leaf",
+      "envelope: a reveal spending an unencumbered witness program never binds a version 1 program of 33 bytes",
+      "envelope: control block bounds refuses a 34-byte control block",
+      "envelope: control block bounds refuses a control block with a 129-element path",
+      "envelope: every creator shape still decodes to its creator P2PKH and P2WPKH creators, under either key parity",
+      "envelope: every creator shape still decodes to its creator a 2-of-3 account whose recovery leaves sit beside the envelope leaf",
+      "envelope: every creator shape still decodes to its creator a BIP86 single-key Taproot creator",
+      "envelope: every creator shape still decodes to its creator a P2SH-P2WPKH creator binds through its commit input",
+      "envelope: every creator shape still decodes to its creator an untweaked MuSig2 account (output key is the leaf key)",
+      "envelope: the BIP86 key binding needs no ECC library hook binds a BIP86 key in a bare process without initEccLib",
+      "envelope: the BIP86 key binding needs no ECC library hook computes the same BIP86 output key as payments.p2tr"
+    ],
     "2e7f48116c3bbab3": [
       "Smoke: Database Initialization should create and verify all tables",
       "Smoke: Database Initialization should create and verify all tables",
@@ -913,37 +977,10 @@
       "E2E: ACTION Decoding ACTION types via OP_RETURN A1.8:should decode BROADCAST action",
       "E2E: ACTION Decoding ACTION types via OP_RETURN A1.9:should decode DIVIDEND action"
     ],
-    "319d38eebd8ba22a": [
-      "ACTION-name alias round-trip ACTION_ALIASES covers exactly the five documented exceptions",
-      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'ADDRESS' is already present",
-      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'AIRDROP' is already present",
-      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'BROADCAST' is already present",
-      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'MESSAGE' is already present",
-      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'SEND' is already present",
-      "ACTION-name alias round-trip canonicalize() rewrites ADDR to ADDRESS and preserves the rest",
-      "ACTION-name alias round-trip canonicalize() rewrites CAST to BROADCAST and preserves the rest",
-      "ACTION-name alias round-trip canonicalize() rewrites DROP to AIRDROP and preserves the rest",
-      "ACTION-name alias round-trip canonicalize() rewrites MSG to MESSAGE and preserves the rest",
-      "ACTION-name alias round-trip canonicalize() rewrites TRANSFER to SEND and preserves the rest",
-      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) a bare name with no pipe at all is handled (whole buffer is the name)",
-      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) agrees with the confirmed-block strict/lenient string-decode contract for a valid alias payload",
-      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) an unknown ACTION name is reported but the buffer is returned unmodified",
-      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) preserves bytes after the first pipe verbatim, including invalid UTF-8",
-      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) tokenizes on the FIRST pipe only (a literal pipe in the payload is not re-split)",
-      "ACTION-name alias round-trip parseRawTransaction decodes ADDR payload to raw bytes",
-      "ACTION-name alias round-trip parseRawTransaction decodes CAST payload to raw bytes",
-      "ACTION-name alias round-trip parseRawTransaction decodes DROP payload to raw bytes",
-      "ACTION-name alias round-trip parseRawTransaction decodes MSG payload to raw bytes",
-      "ACTION-name alias round-trip parseRawTransaction decodes TRANSFER payload to raw bytes"
-    ],
     "3219370f321e36fa": [
       "post-commit dispenser purge failure count counts a purge that returns false and still finishes the batch",
       "post-commit dispenser purge failure count exports the count as a Prometheus counter",
       "post-commit dispenser purge failure count leaves the count at zero when the purge succeeds"
-    ],
-    "34bac8b72829a9ac": [
-      "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance is re-exported by the public constants module",
-      "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable"
     ],
     "34eae4de07524b3b": [
       "XChainDecoder#parseTransaction() [REGRESSION P0] R-SCR-001: should decode an OP_RETURN transaction with XCHN payload",
@@ -1070,6 +1107,30 @@
       "util#startTimer() should return a value close to Date.now()",
       "util#startTimer() should return an increasing value on successive calls"
     ],
+    "3a9ba496f492beac": [
+      "ACTION-name alias round-trip ACTION_ALIASES covers exactly the five documented exceptions",
+      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'ADDRESS' is already present",
+      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'AIRDROP' is already present",
+      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'BROADCAST' is already present",
+      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'MESSAGE' is already present",
+      "ACTION-name alias round-trip canonicalize() is a no-op when the canonical name 'SEND' is already present",
+      "ACTION-name alias round-trip canonicalize() rewrites ADDR to ADDRESS and preserves the rest",
+      "ACTION-name alias round-trip canonicalize() rewrites CAST to BROADCAST and preserves the rest",
+      "ACTION-name alias round-trip canonicalize() rewrites DROP to AIRDROP and preserves the rest",
+      "ACTION-name alias round-trip canonicalize() rewrites MSG to MESSAGE and preserves the rest",
+      "ACTION-name alias round-trip canonicalize() rewrites TRANSFER to SEND and preserves the rest",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) a bare name with no pipe at all is handled (whole buffer is the name)",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) agrees with the confirmed-block strict/lenient string-decode contract for a valid alias payload",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) an unknown ACTION name is reported but the buffer is returned unmodified",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) preserves bytes after the first pipe verbatim, including invalid UTF-8",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) preserves trailing KEY_PROOF fields on key-claiming actions",
+      "ACTION-name alias round-trip canonicalizeActionPayload (shared helper) tokenizes on the FIRST pipe only (a literal pipe in the payload is not re-split)",
+      "ACTION-name alias round-trip parseRawTransaction decodes ADDR payload to raw bytes",
+      "ACTION-name alias round-trip parseRawTransaction decodes CAST payload to raw bytes",
+      "ACTION-name alias round-trip parseRawTransaction decodes DROP payload to raw bytes",
+      "ACTION-name alias round-trip parseRawTransaction decodes MSG payload to raw bytes",
+      "ACTION-name alias round-trip parseRawTransaction decodes TRANSFER payload to raw bytes"
+    ],
     "3abae033a7d98a61": [
       "Database.verifyTables() file filtering @regression completes without choking on the migrations/ directory (no EISDIR)",
       "Database.verifyTables() file filtering @regression src/sql contains a non-.sql entry (the migrations dir): the regression trigger"
@@ -1144,11 +1205,6 @@
       "updateMempool DB isolation routes the mempool DELETE and INSERT to mempoolDb, never to the block db",
       "updateMempool DB isolation skips the fetch phase when the mempool diff fails in the database",
       "updateMempool DB isolation the cycle summary reports the node mempool size, not the post-diff new arrivals"
-    ],
-    "43609e549b3dee84": [
-      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is byte-equal to the canonical declaration in xchain-documentation",
-      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is re-exported by the public constants module",
-      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance keeps mainnet inert and regtest genesis-active while testnet is armable"
     ],
     "436372be969d7fb8": [
       "Smoke: AES-128-CTR Deobfuscation should decrypt a known fixture XCHN payload",
@@ -1229,15 +1285,6 @@
       "verifyReorg: prior rollback depth still limits a confirmed reorg a prior depth at the ceiling still waits when the node is only behind",
       "verifyReorg: prior rollback depth still limits a confirmed reorg an unknown stored tip waits before spending the remaining depth"
     ],
-    "47c0720002969b72": [
-      "assertTransactionIdsAreBigint metadata @regression @tier1 rejects a missing id column",
-      "assertTransactionIdsAreBigint metadata @regression @tier1 skips unrelated fixture rows that did not come from its schema query",
-      "assertTransactionIdsAreBigint metadata @regression @tier1 skips when the transactions table does not exist yet",
-      "assertTransactionIdsAreBigint types @regression @tier1 accepts the complete transactions id set at BIGINT UNSIGNED",
-      "assertTransactionIdsAreBigint types @regression @tier1 names the exact migration file when a column is still INT",
-      "assertTransactionIdsAreBigint types @regression @tier1 rejects a signed BIGINT id column",
-      "runMigrations BIGINT id startup contract @regression @tier1 fails closed when the required assertion method is unavailable"
-    ],
     "48102ba3278bff5c": [
       "VALID_ACTION_NAMES flag-day pin @regression contains only upper-case names with no duplicates in the pin",
       "VALID_ACTION_NAMES flag-day pin @regression falsification: a changed membership is detected",
@@ -1265,13 +1312,6 @@
       "the reorged-away proof follows the verbose header confirmation count proves nothing on an empty header answer",
       "the reorged-away proof follows the verbose header confirmation count proves on confirmations -1 without reading chain state or chain work",
       "the reorged-away proof follows the verbose header confirmation count the fork halt asks again only once its unproven answer is a minute old"
-    ],
-    "48dee2bb9f8949a5": [
-      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js SAFE_DEPTH exceeds every canonical per-chain undo window by the margin",
-      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js the hand-copied standard floor still matches the unchanged mainnet window",
-      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js tracker LTC testnet ceiling equals the decoder LTC testnet depth",
-      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js tracker MAX_SAFE_UNDO_BLOCKS equals the decoder SAFE_DEPTH",
-      "DISPENSER_EXPIRE_SAFE_DEPTH raises only litecoin testnet to the 5000-block window plus margin"
     ],
     "4905b2fbd0beb328": [
       "F1: a halt that rolled blocks back names the reset, not the clear the clear tool help says which halts it cannot clear and names the reset",
@@ -1576,18 +1616,20 @@
       "Security: ACTION Data Validation Valid ACTION names [REGRESSION P0] R-ACT-001: should accept valid ACTION: SEND",
       "Security: ACTION Data Validation Valid ACTION names [REGRESSION P0] R-ACT-001: should accept valid ACTION: SWEEP"
     ],
+    "58decba5b629a9a1": [
+      "Database rollback lock session acquires, verifies and releases on the same connection",
+      "resume-time rollback recount re-halts and stays parked when a clear left deleted heights above the tip",
+      "resume-time rollback recount resumes only on a proven zero and stays parked on an unreadable count",
+      "rollback and halt-clear exclusion holds the lock through the checks, clear and read-back result",
+      "rollback and halt-clear exclusion makes a busy rollback wait without deleting",
+      "rollback and halt-clear exclusion refuses the CLI before any check when a rollback holds the lock",
+      "rollback and halt-clear exclusion stops a halted walk before deletion when lock ownership is lost"
+    ],
     "5972469ed3bacacb": [
       "XChainBlockDecoder #transactionFromHex() [REGRESSION P2] R-NET-002: should not strip flags for bitcoin transactions",
       "XChainBlockDecoder #transactionFromHex() [REGRESSION P2] R-NET-002: should not strip non-MWEB flags on litecoin (flag != 0x08 or 0x09)",
       "XChainBlockDecoder #transactionFromHex() [REGRESSION P2] R-NET-002: should strip MWEB flag (0x08) from litecoin transactions",
       "XChainBlockDecoder #transactionFromHex() [REGRESSION P2] R-NET-002: should strip MWEB+segwit flag (0x09) from litecoin transactions"
-    ],
-    "5a8722b31c61ebf3": [
-      "quarantine retry state is per tx position and per block a one-off INSERT rejection on a second tx after a quarantine in the same block is still retried",
-      "quarantine retry state is per tx position and per block a sibling block at the same height does not inherit an INSERT quarantine",
-      "quarantine retry state is per tx position and per block a sibling block at the same height does not inherit the parse retry count",
-      "quarantine retry state is per tx position and per block a transient parse throw on a second tx after a quarantine in the same block is still retried",
-      "quarantine retry state is per tx position and per block two poison txs in one block each get their own parse retries and the block commits"
     ],
     "5aaa005bd6c99496": [
       "BET action-name gate BET has no alias and is not the target of one",
@@ -1622,33 +1664,16 @@
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate reads only OWN properties, so a prototype name is not a table hit",
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate rewrites the NAME and returns every later byte verbatim"
     ],
-    "5cc2b8143bdd5808": [
-      "Security: remediated dependency advisories @regression @tier4 ADV-10: the installed mariadb reports a patched runtime version",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins axios at or above 1.18.0",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins brace-expansion at or above 5.0.9",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins fast-uri at or above 3.1.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins form-data at or above 4.0.6",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins ip-address at or above 10.3.1",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins js-yaml at or above 4.3.1",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins mariadb at or above 3.5.3",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 10.2.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins serialize-javascript at or above 7.0.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins shell-quote at or above 1.9.0",
-      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins tmp at or above 0.2.6",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every axios entry in package-lock.json is at or above 1.18.0",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every brace-expansion entry in package-lock.json is at or above 5.0.9",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every fast-uri entry in package-lock.json is at or above 3.1.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every form-data entry in package-lock.json is at or above 4.0.6",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every ip-address entry in package-lock.json is at or above 10.3.1",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every js-yaml entry in package-lock.json is at or above 4.3.1",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every mariadb entry in package-lock.json is at or above 3.5.3",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 10.2.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every serialize-javascript entry in package-lock.json is at or above 7.0.5",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every shell-quote entry in package-lock.json is at or above 1.9.0",
-      "Security: remediated dependency advisories @regression @tier4 ADV-2: every tmp entry in package-lock.json is at or above 0.2.6",
-      "Security: remediated dependency advisories @regression @tier4 ADV-3: minimatch can still brace-expand through the overridden brace-expansion",
-      "Security: remediated dependency advisories @regression @tier4 ADV-4: brace-expansion survives the CVE-2026-14257 unbounded-length input",
-      "Security: remediated dependency advisories @regression @tier4 ADV-5: the installed axios reports a patched runtime version"
+    "5cbc3c828547bbdb": [
+      "decoder logger source guard passes every interpolated wire field through logField"
+    ],
+    "5ccd38c73091aca6": [
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count of zero parses forward, as a halt with nothing rolled back always has",
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count that answers a non-count parks too",
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count that cannot be read parks before the first block",
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip a database with no count at all parks and names the reset",
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip rejects startup before cursor reads when the migration pass skipped its lock",
+      "a restart on a halted database parks unless it reads no rolled-back block above the tip surfaces a migration failure without replacing it with the lock error"
     ],
     "5cfed9e3a4b47dd7": [
       "rollback zeroes the loop log counters a block parsed after a rollback starts its counts from zero",
@@ -1664,6 +1689,17 @@
       "Database#hasDispenserTransactions() sees a dispenser opened inside a BATCH",
       "Database#hasDispenserTransactions() sees a top-level dispenser",
       "Database#hasDispenserTransactions() stays false on a database that never decoded a DISPENSER"
+    ],
+    "5d7dc9e3ff81be2a": [
+      "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day",
+      "DISPENSER_CANCEL_GRACE_PARENT_FLOOR_ACTIVATION conformance is re-exported by the public constants module"
+    ],
+    "5db645967f35d568": [
+      "clearReorgHalt checks sql_mode on its writing connection caller-owned helpers do not release the supplied connection",
+      "clearReorgHalt checks sql_mode on its writing connection checks, reads, inserts, and reads back on one strict connection",
+      "clearReorgHalt checks sql_mode on its writing connection refuses NO_BACKSLASH_ESCAPES on the writing connection",
+      "clearReorgHalt checks sql_mode on its writing connection refuses and destroys a lax writing connection after a separate strict check",
+      "clearReorgHalt checks sql_mode on its writing connection the CLI reports a binding writing-connection refusal"
     ],
     "5ea20e09507c7a24": [
       "Taproot envelope recognition constants conformance parity with the canonical xchain-documentation copy ENVELOPE_MAX_PAYLOAD and both activation maps are byte-equal to the canonical copy",
@@ -1731,6 +1767,29 @@
       "Smoke: Module Loading should load XChainDecoder",
       "Smoke: Module Loading should load util"
     ],
+    "62350724e6ec7a9d": [
+      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins BTC.js is byte-identical to the canonical xchain-hub copy",
+      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins DOGE.js is byte-identical to the canonical xchain-hub copy",
+      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins LTC.js is byte-identical to the canonical xchain-hub copy",
+      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins consensus_pin.js is byte-identical to the canonical xchain-hub copy",
+      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins index.js is byte-identical to the canonical xchain-hub copy",
+      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat BTC declares a handled wireFormat",
+      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat DOGE declares a handled wireFormat",
+      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat LTC declares a handled wireFormat",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files BTC/mainnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files BTC/regtest vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files BTC/testnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files DOGE/mainnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files DOGE/regtest vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files DOGE/testnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files LTC/mainnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files LTC/regtest vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files LTC/testnet vendored pin matches the vendored consensusHash",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files mainnet pins cover every shipped coin",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files regtest pins cover every shipped coin",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files testnet pins cover every shipped coin",
+      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files verifyConsensusPin passes for every network on the vendored bundle"
+    ],
     "628533306b9d2fb2": [
       "Fuzz: XChainBlockDecoder bitcoin: blockFromBuffer with random buffers should handle 100 random buffers",
       "Fuzz: XChainBlockDecoder bitcoin: mutated valid header should handle 100 mutated headers",
@@ -1759,23 +1818,6 @@
       "Fuzz: XChainBlockDecoder litecoin: random buffers should handle 100 random buffers",
       "Fuzz: XChainBlockDecoder litecoin: transactionFromHex with MWEB flags should handle 100 fuzzed Litecoin tx hex strings",
       "Fuzz: XChainBlockDecoder transactionFromHex: random hex should handle 100 random hex strings"
-    ],
-    "63016c2f7cde007d": [
-      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins BTC.js is byte-identical to the canonical xchain-hub copy",
-      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins DOGE.js is byte-identical to the canonical xchain-hub copy",
-      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins LTC.js is byte-identical to the canonical xchain-hub copy",
-      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins consensus_pin.js is byte-identical to the canonical xchain-hub copy",
-      "coin-registry conformance (vendored copy) @regression byte-identity to canonical xchain-hub/src/coins index.js is byte-identical to the canonical xchain-hub copy",
-      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat BTC declares a handled wireFormat",
-      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat DOGE declares a handled wireFormat",
-      "coin-registry conformance (vendored copy) @regression every coin declares a handled wireFormat LTC declares a handled wireFormat",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files BTC/regtest vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files BTC/testnet vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files DOGE/regtest vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files DOGE/testnet vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files LTC/regtest vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files LTC/testnet vendored pin matches the vendored consensusHash",
-      "coin-registry conformance (vendored copy) @regression pin == consensusHash over the vendored files verifyConsensusPin passes for every network on the vendored bundle"
     ],
     "631abe31f2c944c0": [
       "src/sql schema parse-coverage @regression block_tx_index_end.sql every parsed column has a name and a definition",
@@ -1813,14 +1855,6 @@
       "src/sql schema parse-coverage @regression transactions.sql is parseable by the drift reconciler (non-null)",
       "src/sql schema parse-coverage @regression transactions.sql yields at least one column"
     ],
-    "646499266a236557": [
-      "Database#reconcileTableIndexes() adds a declared index that is missing live",
-      "Database#reconcileTableIndexes() is non-fatal when the SQL source cannot be read",
-      "Database#reconcileTableIndexes() leaves a live index alone when its name is taken by a different column set",
-      "Database#reconcileTableIndexes() skips the unique add (still resolving) when the table has no id column to dedupe by",
-      "Database#reconcileTableIndexes() treats a renamed-but-equivalent live index as present (no ALTER)",
-      "Database#reconcileTableIndexes() upgrades via dedupe-then-retry when a UNIQUE add hits duplicate rows"
-    ],
     "6493fa1a8a127b37": [
       "roundtrip conformance fixture: stored-record invariants captures the spender pubkey through the real extraction on a P2WSH reveal",
       "roundtrip conformance fixture: stored-record invariants has teeth: a one-byte perturbation of the ciphertext destroys the stored record",
@@ -1835,6 +1869,10 @@
       "dispenserAddressKey folds ASCII letters to lower case",
       "dispenserAddressKey keeps distinct addresses distinct",
       "dispenserAddressKey keeps leading spaces and other characters"
+    ],
+    "65fa6d4cbda53cf1": [
+      "XChainDecoder status with a stored cursor and an unread node tip does not publish an unread tip or negative lag as gauge samples",
+      "XChainDecoder status with a stored cursor and an unread node tip keeps the stored cursor while exposing node height and lag as unknown"
     ],
     "671b8d81a2531533": [
       "decoder migration live-schema MODIFY guard @regression finds each MODIFY clause, ignoring FIRST/AFTER and other clauses",
@@ -1936,6 +1974,31 @@
       "Database#endTransaction() releases the transaction lock",
       "Database#endTransaction() rolls back and releases when transactionConnection is set"
     ],
+    "6e19e7b2946d1a09": [
+      "assertTransactionIdsAreBigint metadata @regression @tier1 checks only the migration tables that exist",
+      "assertTransactionIdsAreBigint metadata @regression @tier1 rejects a missing id column",
+      "assertTransactionIdsAreBigint metadata @regression @tier1 rejects a surrogate id without AUTO_INCREMENT",
+      "assertTransactionIdsAreBigint metadata @regression @tier1 rejects complete columns when the pubkeys foreign key is absent",
+      "assertTransactionIdsAreBigint metadata @regression @tier1 skips unrelated fixture rows that did not come from its schema query",
+      "assertTransactionIdsAreBigint metadata @regression @tier1 skips when the transactions table does not exist yet",
+      "assertTransactionIdsAreBigint types @regression @tier1 accepts the complete shared contract with a differently named foreign key",
+      "assertTransactionIdsAreBigint types @regression @tier1 accepts the complete transactions id set at BIGINT UNSIGNED",
+      "assertTransactionIdsAreBigint types @regression @tier1 names every narrow column in one failure",
+      "assertTransactionIdsAreBigint types @regression @tier1 names the exact migration file when a column is still INT",
+      "assertTransactionIdsAreBigint types @regression @tier1 rejects a narrow dispenser address id",
+      "assertTransactionIdsAreBigint types @regression @tier1 rejects a narrow transaction output after transactions is fully widened",
+      "assertTransactionIdsAreBigint types @regression @tier1 rejects a signed BIGINT id column",
+      "runMigrations BIGINT id startup contract @regression @tier1 fails closed when the required assertion method is unavailable"
+    ],
+    "6f3ab82a49288e70": [
+      "clear-reorg-halt on the rollback lock session draws the lock session from the pool even while a transaction is open",
+      "clear-reorg-halt on the rollback lock session refuses to bind the lock session over an open transaction",
+      "clear-reorg-halt on the rollback lock session runs every check, the append and the read-back on the lock session",
+      "halted-walk delete on the rollback lock session deletes nothing and rolls back when the session no longer owns the lock",
+      "halted-walk delete on the rollback lock session never commits when the lock session dies between the ownership read and the delete",
+      "halted-walk delete on the rollback lock session runs the ownership read, every delete and the commit on the lock session alone",
+      "halted-walk delete on the rollback lock session stops the halted walk when ownership vanishes after its pre-check"
+    ],
     "6fa21ab5be3abe7a": [
       "db/query_helpers jsonBigIntSafe converts a safe BigInt to a plain number",
       "db/query_helpers jsonBigIntSafe converts an unsafe BigInt to its decimal string",
@@ -2004,6 +2067,14 @@
       "XChainDecoder#extractPubkeyFromInput() carrier key bound to the source should record the middle-push key when it hashes to a P2PKH source address",
       "XChainDecoder#extractPubkeyFromInput() carrier key bound to the source should record the middle-push key when it hashes to a P2WPKH source address"
     ],
+    "76e74ef9076ee63f": [
+      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js SAFE_DEPTH exceeds every canonical per-chain undo window by the margin",
+      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js the hand-copied standard floor still matches the unchanged mainnet window",
+      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js tracker BTC testnet ceiling equals the decoder BTC testnet depth",
+      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js tracker LTC testnet ceiling equals the decoder LTC testnet depth",
+      "DISPENSER_EXPIRE_SAFE_DEPTH conformance to canonical undo_blocks.js tracker MAX_SAFE_UNDO_BLOCKS equals the decoder SAFE_DEPTH",
+      "DISPENSER_EXPIRE_SAFE_DEPTH raises only litecoin testnet to the 5000-block window plus margin"
+    ],
     "77e244a9a8af192c": [
       "Database#bigIntSatoshiToDecimalsString() should convert 0 satoshis to \"0.00000000\"",
       "Database#bigIntSatoshiToDecimalsString() should convert 1 satoshi to \"0.00000001\"",
@@ -2023,6 +2094,10 @@
       "BATCH dispenser registration the DISPENSER prefix carries its delimiter above the gate inside a BATCH, where the defect is reachable registers NOTHING for a near-miss sub-command above the gate",
       "BATCH dispenser registration the DISPENSER prefix carries its delimiter above the gate inside a BATCH, where the defect is reachable registers nothing below the gate, for genuine OR near-miss",
       "BATCH dispenser registration the DISPENSER prefix carries its delimiter above the gate inside a BATCH, where the defect is reachable still registers a GENUINE sub-command above the gate (row 26 intact)"
+    ],
+    "7a0af7164f608c6b": [
+      "decoder API listener lifetimes bounds requestTimeout and headersTimeout on every server startApi opens",
+      "decoder API listener lifetimes rejects an oversized JSON body through the app startApi serves"
     ],
     "7a5cec648390c3a0": [
       "alias expansion at the MAX_ACTION_DATA_LENGTH boundary CAST -> BROADCAST is the worst-case expansion, at 5 bytes",
@@ -2292,6 +2367,34 @@
       "DISPENSER_CANCEL_GRACE_SECONDS cross-repo invariants holds the hand-pinned close delay the constant is set from",
       "DISPENSER_CANCEL_GRACE_SECONDS cross-repo invariants the hard purge cannot reclaim a row that is still inside the grace window"
     ],
+    "88d02f3eb79e7a61": [
+      "Security: remediated dependency advisories @regression @tier4 ADV-10: the installed mariadb reports a patched runtime version",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins axios at or above 1.18.0",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins brace-expansion at or above 5.0.9",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins fast-uri at or above 3.1.5",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins form-data at or above 4.0.6",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins ip-address at or above 10.3.1",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins js-yaml at or above 4.3.1",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins mariadb at or above 3.5.3",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins minimatch at or above 11.0.9",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins serialize-javascript at or above 7.0.5",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins shell-quote at or above 1.9.0",
+      "Security: remediated dependency advisories @regression @tier4 ADV-1: package.json pins tmp at or above 0.2.6",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every axios entry in package-lock.json is at or above 1.18.0",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every brace-expansion entry in package-lock.json is at or above 5.0.9",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every fast-uri entry in package-lock.json is at or above 3.1.5",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every form-data entry in package-lock.json is at or above 4.0.6",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every ip-address entry in package-lock.json is at or above 10.3.1",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every js-yaml entry in package-lock.json is at or above 4.3.1",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every mariadb entry in package-lock.json is at or above 3.5.3",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every minimatch entry in package-lock.json is at or above 11.0.9",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every serialize-javascript entry in package-lock.json is at or above 7.0.5",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every shell-quote entry in package-lock.json is at or above 1.9.0",
+      "Security: remediated dependency advisories @regression @tier4 ADV-2: every tmp entry in package-lock.json is at or above 0.2.6",
+      "Security: remediated dependency advisories @regression @tier4 ADV-3: minimatch can still brace-expand through the overridden brace-expansion",
+      "Security: remediated dependency advisories @regression @tier4 ADV-4: brace-expansion survives the CVE-2026-14257 unbounded-length input",
+      "Security: remediated dependency advisories @regression @tier4 ADV-5: the installed axios reports a patched runtime version"
+    ],
     "89157e53e168dd4d": [
       "DISPENSER lifecycle mirror: advisory open-view a format 2 edit that SHORTENS the expiry is deliberately NOT mirrored",
       "DISPENSER lifecycle mirror: advisory open-view a same-block extend REOPENS a row this block soft-expired",
@@ -2299,16 +2402,6 @@
       "DISPENSER lifecycle mirror: advisory open-view an extend from an address that owns no dispenser at all is a no-op",
       "DISPENSER lifecycle mirror: advisory open-view format 2 edit with a past EXPIRATION is skipped (indexer rejects EXPIRATION <= BLOCK_TIME)",
       "DISPENSER lifecycle mirror: advisory open-view format 2 edit with an empty EXPIRATION is a no-op (only a present EXPIRATION moves the view)"
-    ],
-    "8a5d5b0d051bc1ea": [
-      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression passes when the column already carries the table default or the MODIFY names its charset",
-      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression refuses a charset-less text MODIFY that drops a column collation",
-      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression refuses a charset-less text MODIFY that falls back to a different table charset",
-      "decoder migration live-schema MODIFY guard: type changes @regression names the live and restated types when a decimal score would be rounded to an integer",
-      "decoder migration live-schema MODIFY guard: type changes @regression passes the timestamp to datetime move the committed auto migrations make",
-      "decoder migration live-schema MODIFY guard: type changes @regression passes widenings and alias restatements",
-      "decoder migration live-schema MODIFY guard: type changes @regression refuses a same-name restatement that drops precision, fractional seconds or width",
-      "decoder migration live-schema MODIFY guard: type changes @regression refuses a type change it has no widening rule for"
     ],
     "8a87ff6abaa5f1be": [
       "installCrashHandlers installs one handler per event with the required log and exit behavior",
@@ -2375,6 +2468,12 @@
     "914b98b3994edc4c": [
       "Taproot envelope published chunk vectors recognizes and reassembles the published chunk_rebalance vector",
       "Taproot envelope published chunk vectors recognizes and reassembles the published envelope_chunking vector"
+    ],
+    "91b8cf977c7e7388": [
+      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted admits DISPENSE and XCALL through the dispatched-only set while UNIFIED_FEES stays outside it",
+      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted enables names this decoder does not know, which is why the gate stops at the empty one",
+      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted really does reject the EMPTY ACTION name, which is what suppression rests on",
+      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted rejects an ALIAS name, so expansion must never run below BATCH_SUBACTION_NORMALIZATION"
     ],
     "922401bdfe0d8da0": [
       "decoder lag_blocks tracks the live node tip while behind makes no extra RPC while the cache is fresher than the behind interval",
@@ -2453,6 +2552,10 @@
       "an equal-height tip swap is settled before the reconcile [REGRESSION P1] one stray hash at the stored height does not start a reconcile",
       "the mid-walk tip refresh is settled before it moves the tip down [REGRESSION P1] a settled lower tip mid-walk still drains the blocks above it",
       "the mid-walk tip refresh is settled before it moves the tip down [REGRESSION P1] one stale reading during a walk does not turn valid blocks into above-tip deletes"
+    ],
+    "952b1e289a8b4bc9": [
+      "DISPENSER_PURGE_GRACE_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day",
+      "DISPENSER_PURGE_GRACE_ACTIVATION conformance is value-identical to the canonical map in xchain-documentation"
     ],
     "95b9a69144b6d40d": [
       "migration operator hints [REGRESSION P1] points every source hint at the existing migration entrypoint"
@@ -2585,10 +2688,21 @@
       "decoder migration unique-key witness @regression refuses a missing declared unique index and names its remedy",
       "decoder migration unique-key witness @regression refuses a non-unique live index holding the same name and columns"
     ],
-    "9c60729c4afc15d8": [
-      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted enables names this decoder does not know, which is why the gate stops at the empty one",
-      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted really does reject the EMPTY ACTION name, which is what suppression rests on",
-      "BATCH sub-command ACTION-name gate and alias expansion the indexer side of the argument, driven not asserted rejects an ALIAS name, so expansion must never run below BATCH_SUBACTION_NORMALIZATION"
+    "9c6ed6ac8dfdb0e1": [
+      "decoder migration live-schema MODIFY guard: named charset and collation @regression leaves a case-insensitive column to the charset default whatever the server version names it",
+      "decoder migration live-schema MODIFY guard: named charset and collation @regression passes a restated collation and a widen that keeps the collation and changes only the charset",
+      "decoder migration live-schema MODIFY guard: named charset and collation @regression refuses a MODIFY that names the charset but lets a binary collation fall to its default",
+      "decoder migration live-schema MODIFY guard: named charset and collation @regression refuses an explicit COLLATE that coarsens or otherwise changes the live collation",
+      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression passes when the column already carries the table default or the MODIFY names its charset",
+      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression refuses a charset-less text MODIFY that drops a column collation",
+      "decoder migration live-schema MODIFY guard: omitted charset and collation @regression refuses a charset-less text MODIFY that falls back to a different table charset",
+      "decoder migration live-schema MODIFY guard: type changes @regression fails closed on an incomplete restated type argument list",
+      "decoder migration live-schema MODIFY guard: type changes @regression names the live and restated types when a decimal score would be rounded to an integer",
+      "decoder migration live-schema MODIFY guard: type changes @regression passes the timestamp to datetime move the committed auto migrations make",
+      "decoder migration live-schema MODIFY guard: type changes @regression passes widenings and alias restatements",
+      "decoder migration live-schema MODIFY guard: type changes @regression reads quoted parentheses in ENUM and SET members without truncating the type",
+      "decoder migration live-schema MODIFY guard: type changes @regression refuses a same-name restatement that drops precision, fractional seconds or width",
+      "decoder migration live-schema MODIFY guard: type changes @regression refuses a type change it has no widening rule for"
     ],
     "9cf7a9676a09ed58": [
       "XChainDecoder.verifyReorg mid-walk tip refresh from a catching-up node accepts the refreshed tip once the node has finished catching up",
@@ -2646,6 +2760,11 @@
       "getRawTransaction accepts only a hex string retries an odd-length hex string and counts no RPC error when the next answer is whole",
       "getRawTransaction accepts only a hex string still resolves null on an empty answer"
     ],
+    "a396f6f337dd04f5": [
+      "test JSON-RPC client preserves base URL auth and named RPC argument order",
+      "test JSON-RPC client scopes wallet calls with URL encoding and supports generic commands",
+      "test JSON-RPC client throws the daemon error with its numeric code"
+    ],
     "a3fabf061091f85f": [
       "BATCH sub-command split a nested BATCH sub-command is returned as-is (the indexer rejects the whole batch)",
       "BATCH sub-command split does not let a LATER BATCH|0| occurrence pass off as the stripped head",
@@ -2691,6 +2810,11 @@
       "BATCH whole-batch rejection: the rest of the class what is NOT mirrored stays captured, deliberately does not suppress a batch whose SOURCE might be sleeping",
       "BATCH whole-batch rejection: the rest of the class what is NOT mirrored stays captured, deliberately does not suppress an UNREGISTERED action name",
       "BATCH whole-batch rejection: the rest of the class what is NOT mirrored stays captured, deliberately leaves a lowercase ISSUE pair uncapped, because the indexer tallies case-sensitively"
+    ],
+    "a547be0ae854c011": [
+      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is byte-equal to the canonical declaration in xchain-documentation",
+      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is genesis-active on mainnet and regtest and armed on testnet at its flag day",
+      "DISPENSER_ADDRESS_ID_COLLAPSE_ACTIVATION conformance is re-exported by the public constants module"
     ],
     "a5ebca5c681e1fda": [
       "Database#purgeExpiredDispensers() hard-deletes soft-expired rows at or below the safe height",
@@ -2833,6 +2957,16 @@
       "CE-03: Database Connection Pool Exhaustion getConnection should return transactionConnection when available",
       "CE-03: Database Connection Pool Exhaustion transaction lock queue should serialize concurrent callers"
     ],
+    "ad65bba9f102c236": [
+      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions heals a ledger recording the guarded revision (50a5e83)",
+      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions heals a ledger recording the original shipped revision (8151979)",
+      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions still fails closed on a revision that was never shipped",
+      "runMigrations() checksum re-bless path @regression 2026-06-02-widen-ids-to-bigint.sql June revision heals a ledger recording the last June revision",
+      "runMigrations() checksum re-bless path @regression heals a recorded checksum listed in `from` (list form) to the blessed hash",
+      "runMigrations() checksum re-bless path @regression heals from a single-string `from` (indexer-parity form)",
+      "runMigrations() checksum re-bless path @regression is a no-op when the recorded checksum already matches the file",
+      "runMigrations() checksum re-bless path @regression still fails closed on an unpinned recorded checksum (immutability guard intact)"
+    ],
     "afa2fc981402504f": [
       "Litecoin MWEB transaction serialization @regression a standalone tx in its MWEB form [REGRESSION P1] a HogEx with a nonzero locktime gets the txid Litecoin computes",
       "Litecoin MWEB transaction serialization @regression a standalone tx in its MWEB form [REGRESSION P1] a plain segwit tx parses exactly as before",
@@ -2878,11 +3012,6 @@
       "decoder declared-key drop guard @regression refuses a drop of a declared UNIQUE or PRIMARY key that the file never re-creates",
       "decoder migration runner applies the declared-key drop guard to auto files @regression refuses an auto drop of the declared UNIQUE address key before running it",
       "decoder migration runner applies the declared-key drop guard to auto files @regression runs the same drop when the file re-creates the key"
-    ],
-    "b3bae8599c655a50": [
-      "decoder boot consensus-pin verification derives the consensus network from the \"<fullname>-<network>\" key",
-      "decoder boot consensus-pin verification start() halts fail-closed on a pin mismatch, before any DB work",
-      "decoder boot consensus-pin verification verifyConsensusPin skips on the (currently null) mainnet pin"
     ],
     "b63de52a8ee6c484": [
       "AuxPoW strip parity with xchain-utxo-tracker @regression cross-repo byte identity [REGRESSION P1] assertWholeBlock is byte-identical in both repos",
@@ -2937,6 +3066,17 @@
       "CE-09: Unhandled Promise Rejection decoder.start() should throw when database creation fails",
       "CE-09: Unhandled Promise Rejection decoder.start() should throw when table verification fails",
       "CE-09: Unhandled Promise Rejection health endpoint should report healthy when decoder is running"
+    ],
+    "b9d6a6d3e089b706": [
+      "Database#reconcileTableIndexes() adds a declared index that is missing live",
+      "Database#reconcileTableIndexes() continues after a refused unique dedupe",
+      "Database#reconcileTableIndexes() does not auto-dedupe address or transaction intern tables",
+      "Database#reconcileTableIndexes() is non-fatal when the SQL source cannot be read",
+      "Database#reconcileTableIndexes() leaves a live index alone when its name is taken by a different column set",
+      "Database#reconcileTableIndexes() refuses a direct dedupe call outside the allow-list",
+      "Database#reconcileTableIndexes() skips the unique add (still resolving) when the table has no id column to dedupe by",
+      "Database#reconcileTableIndexes() treats a renamed-but-equivalent live index as present (no ALTER)",
+      "Database#reconcileTableIndexes() upgrades via dedupe-then-retry when a UNIQUE add hits duplicate rows"
     ],
     "b9d84db0edbc4eae": [
       "runMigrations() migration preconditions @regression a file with no precondition entry is never baselined",
@@ -3058,11 +3198,6 @@
       "Taproot envelope recognition detectEnvelopeWitness() recognizes a multi-push envelope and concatenates pushes in order",
       "Taproot envelope recognition detectEnvelopeWitness() recognizes the golden witness and reassembles the exact payload bytes"
     ],
-    "c325d4f8e6e88d28": [
-      "getmempool stale reads reports a stale empty fallback when the first read fails without a prior good timestamp",
-      "getmempool stale reads serves the last good snapshot as stale and retries immediately after a failed refresh",
-      "getmempool stale reads shares one database refresh across concurrent callers"
-    ],
     "c33b5d628af07096": [
       "SQL DATETIME completeness declares no TIMESTAMP columns in top-level SQL definitions",
       "SQL DATETIME completeness declares the migration ledger applied_at column as DATETIME",
@@ -3091,6 +3226,12 @@
       "XChainDecoder#parseTransaction() [REGRESSION P0] R-SCR-001: should return null for a coinbase transaction",
       "XChainDecoder#parseTransaction() [REGRESSION P0] R-SCR-004: should decode a 1-of-3 multisig transaction"
     ],
+    "c8c4b0b8d945b63a": [
+      "REORG_HALT clears bind to the halt they name keeps a newer halt live when a delayed clear names the older halt",
+      "REORG_HALT clears bind to the halt they name keeps legacy clears valid but fails closed on a null target",
+      "REORG_HALT clears bind to the halt they name lets a later audited clear recover from a stale clear",
+      "REORG_HALT clears bind to the halt they name reports a stale clear read-back as superseded"
+    ],
     "c907290d04418767": [
       "Boundary: bigIntSatoshiToDecimalsString (DB-6 through DB-8) -1 \u2192 \"-0.00000001\"",
       "Boundary: bigIntSatoshiToDecimalsString (DB-6 through DB-8) -100000000 \u2192 \"-1.00000000\"",
@@ -3118,26 +3259,11 @@
       "Smoke: XChainBlockDecoder should throw on empty hex",
       "Smoke: XChainBlockDecoder should throw on truncated hex (< 80 bytes)"
     ],
-    "cb25ed0b62ac6428": [
-      "Database#countReorgDeletesAboveTip() THROWS on a marker payload that is not the expected array",
-      "Database#countReorgDeletesAboveTip() THROWS on a non-numeric block_index",
-      "Database#countReorgDeletesAboveTip() THROWS on an unparseable marker payload",
-      "Database#countReorgDeletesAboveTip() bounds the scan, and refuses a nonsense bound rather than emitting it as SQL",
-      "Database#countReorgDeletesAboveTip() counts a height once even when it was deleted, re-synced and deleted again",
-      "Database#countReorgDeletesAboveTip() counts only the marked heights above the current tip",
-      "Database#countReorgDeletesAboveTip() handles the pre-M-12 multi-entry payload shape",
-      "Database#countReorgDeletesAboveTip() propagates a tip read that could not be answered, rather than counting against a guess",
-      "Database#countReorgDeletesAboveTip() returns zero on a database with no REORG markers at all",
-      "Database#countReorgDeletesAboveTip() scans beyond the 5006-block litecoin testnet ceiling by default",
-      "verifyReorg: a re-deleted height does not shrink the carried-over depth counts every distinct height above the tip when repeat markers fill the newest rows",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker deletes nothing at all when the prior depth cannot be read",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker names both halves of the depth in the abort message, so the operator sees the resume",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker recovers when the read fault is transient",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker refuses the FIRST delete when the committed REORG markers already reach the ceiling",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker spends only the depth that is left, then aborts",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker still refuses on the halt marker when one DID survive, before counting anything",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker treats a prior depth that is not a non-negative integer as a read fault, deleting nothing",
-      "verifyReorg: the safe-depth ceiling survives a lost halt marker without the durable count, a restart spends a whole fresh budget"
+    "ca94041e47df3a01": [
+      "getmempool stale reads reports a stale empty fallback when the first read fails without a prior good timestamp",
+      "getmempool stale reads serves the last good snapshot as stale and retries immediately after a failed refresh",
+      "getmempool stale reads shares one database refresh across concurrent callers",
+      "getmempool stale reads stores null parses as seen only after their txid matches"
     ],
     "cb98f7659ab544d2": [
       "CE-07: Concurrent Instance Behavior deleteBlockByIndex should use its own transaction scope",
@@ -3214,9 +3340,31 @@
       "applyBufferutilsPatch exported readUInt64LE/writeUInt64LE keep the Number-safe contract",
       "applyBufferutilsPatch patches the shared bitcoinjs-lib bufferutils module in place"
     ],
-    "d104a881d7ea316d": [
-      "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/apply_bufferutils_patch.js is byte-identical in both repos",
-      "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/bufferutils.js is byte-identical in both repos"
+    "d0f0c6c79b8b0a71": [
+      "a carrier-shaped script that names another key decodes to F below the activation height",
+      "a carrier-shaped script that names another key decodes to the spent carrier address when active",
+      "case (a): a P2SH-P2WPKH output F paid to B decodes to F below the activation height (history replays unchanged)",
+      "case (a): a P2SH-P2WPKH output F paid to B decodes to F below the testnet arming height",
+      "case (a): a P2SH-P2WPKH output F paid to B decodes to the spending P2SH address, not F, when active",
+      "case (b): a single-key P2WSH output F paid to B decodes to F below the activation height",
+      "case (b): a single-key P2WSH output F paid to B decodes to the spending P2WSH address, not F, when active",
+      "case (c) for script-hash and Taproot creators a BIP86 Taproot creator binds a p2sh carrier through its pushed key",
+      "case (c) for script-hash and Taproot creators a BIP86 Taproot creator binds a p2wsh carrier through its pushed key",
+      "case (c) for script-hash and Taproot creators a P2SH funder that is not P2SH-P2WPKH stays unbound",
+      "case (c) for script-hash and Taproot creators a P2SH-P2WPKH creator binds through its commit input",
+      "case (c) for script-hash and Taproot creators a P2SH-P2WPKH creator on mainnet decodes to its own 3-address",
+      "case (c) for script-hash and Taproot creators a P2SH-P2WPKH funder whose key is not the carrier key does not bind",
+      "case (c) for script-hash and Taproot creators a Taproot funder whose key is not the carrier key does not bind",
+      "case (c) for script-hash and Taproot creators an untweaked Taproot creator binds a p2sh carrier through its pushed key",
+      "case (c) for script-hash and Taproot creators an untweaked Taproot creator binds a p2wsh carrier through its pushed key",
+      "case (c): a genuine chunk carrier still decodes to its creator a P2WPKH creator binds too",
+      "case (c): a genuine chunk carrier still decodes to its creator every encoder P2SH/P2WSH conformance vector decodes to its caller address",
+      "case (c): a genuine chunk carrier still decodes to its creator p2sh carrier funded and signed by F decodes to F, with the payload intact",
+      "case (c): a genuine chunk carrier still decodes to its creator p2wsh carrier funded and signed by F decodes to F, with the payload intact",
+      "key-bound walk-back: activation map pins the activation map: regtest and mainnet at genesis, testnet at the release arming heights",
+      "key-bound walk-back: callers without an input a caller passing no spending input keeps the unbound walk-back",
+      "the whitelisted prelaunch P2SH test addresses spend as themselves 33rEn6kS5AYBZ6kNBhLf3nkQJu4XYVoUGu",
+      "the whitelisted prelaunch P2SH test addresses spend as themselves 37t67ZoU5QAi5gGqu72KKWMCEFxM2VvwGy"
     ],
     "d1425c12799087dd": [
       "Database error-path transactionConnection branches createAddress: rethrows an INSERT error inside an active transaction so the block rolls back",
@@ -3254,6 +3402,12 @@
       "Database#deleteBlockByIndex() passes blockIndex to DELETE queries",
       "Database#deleteBlockByIndex() throws on query error (propagates after rolling back)",
       "Database#deleteBlockByIndex() writes NO event when called without a block hash (non-reorg delete stays a plain delete)"
+    ],
+    "d28a3050bbf044d5": [
+      "bounded log fields bounds a hostile 70000-character value and reports the cut",
+      "bounded log fields coerces null, undefined, Symbols, and Buffers without throwing",
+      "bounded log fields does not throw when value stringification throws",
+      "bounded log fields renders line breaks, tabs, ESC, and other controls as visible text"
     ],
     "d2b5d30fc386f341": [
       "runMigrations() checks sql_mode on the migration connection @regression assertStrictSqlMode(conn) checks a caller-owned connection without releasing it",
@@ -3324,6 +3478,19 @@
     "d6270ac20e52b6cb": [
       "Security: SQL Parameterization Database name validation [REGRESSION P0] R-SEC-001: should reject a database name with SQL injection characters",
       "Security: SQL Parameterization deleteAndCompareTxsNotInList parameterization [REGRESSION P0] R-SEC-001: should use parameterized placeholders instead of string concatenation"
+    ],
+    "d66e279206fceab3": [
+      "live reorg halt clear-history contract drops a prior clear when a durable halt refuses rollback",
+      "live reorg halt clear-history contract drops a prior clear when an unrecorded halt survives a probe",
+      "live reorg halt clear-history contract drops a prior clear when resume validation raises a fresh halt"
+    ],
+    "d7b38219dac9f2c5": [
+      "quarantine retry state is per tx position and per block a one-off INSERT rejection on a second tx after a quarantine in the same block is still retried",
+      "quarantine retry state is per tx position and per block a sibling block at the same height does not inherit an INSERT quarantine",
+      "quarantine retry state is per tx position and per block a sibling block at the same height does not inherit the parse retry count",
+      "quarantine retry state is per tx position and per block a transient parse throw on a second tx after a quarantine in the same block is still retried",
+      "quarantine retry state is per tx position and per block counts an INSERT quarantine once across repeated later rollbacks",
+      "quarantine retry state is per tx position and per block two poison txs in one block each get their own parse retries and the block commits"
     ],
     "d8358f57dc7696b7": [
       "BlockchainConnector RPC error accounting and reporting #getRawTransaction() classifies an HTTP-200 JSON-RPC error body retries a -429 queue-full error with the 5s backoff and counts it once",
@@ -3412,6 +3579,11 @@
       "Boundary: Script Type Detection (S-1 through S-7) [REGRESSION P1] R-SCR-005 S-1c: empty leading push with a trailing rawData push is reported, not silently blanked",
       "Boundary: Script Type Detection (S-1 through S-7) [REGRESSION P1] R-SCR-006 S-1d: a lone OP_0 payload stays silent (no false parse error)"
     ],
+    "da995bb58b043e5a": [
+      "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/apply_bufferutils_patch.js is byte-identical in both repos",
+      "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/bitcoinjs_v7_compat.js is byte-identical in both repos",
+      "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/bufferutils.js is byte-identical in both repos"
+    ],
     "dbef882bb2e58f54": [
       "Database: the newest REORG_HALT / REORG_HALT_CLEARED row decides a clear newer than the halt reads as not halted, and says when and why it was cleared",
       "Database: the newest REORG_HALT / REORG_HALT_CLEARED row decides a halt row with an unreadable code or payload still counts as live (fail-closed)",
@@ -3472,6 +3644,12 @@
       "mempool first_seen DATETIME migration @regression baselines only when first_seen is already DATETIME",
       "mempool first_seen DATETIME migration @regression declares no TIMESTAMP column and declares first_seen DATETIME NOT NULL",
       "mempool first_seen DATETIME migration @regression is manual without a deploy precondition and orders the conversion statements"
+    ],
+    "de491d375dc57a79": [
+      "decoder wire fields in status logs bounds and escapes a hostile compacted GET_ADDRESS through create collection",
+      "decoder wire fields in status logs bounds and escapes a hostile compacted ORACLE_ADDRESS through fee resolution",
+      "decoder wire fields in status logs bounds and escapes a hostile expiration token through create collection",
+      "decoder wire fields in status logs escapes a hostile unknown ACTION name through stored-action construction"
     ],
     "de71dddc3a70f32b": [
       "Database schema-contract guards @regression accepts a pubkeys.pubkey wide enough for an uncompressed key",
@@ -3541,12 +3719,6 @@
       "Database#insertTransaction() returns true on success",
       "Database#insertTransaction() still inserts the transaction when the pubkey write reports failure",
       "Database#insertTransaction() writes no pubkey when the transaction exposed none, or the source is the empty-address sentinel"
-    ],
-    "e02a355062992f4c": [
-      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count of zero parses forward, as a halt with nothing rolled back always has",
-      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count that answers a non-count parks too",
-      "a restart on a halted database parks unless it reads no rolled-back block above the tip a count that cannot be read parks before the first block",
-      "a restart on a halted database parks unless it reads no rolled-back block above the tip a database with no count at all parks and names the reset"
     ],
     "e05281661c88972c": [
       "CE-08: Signal Handling and Graceful Shutdown api.js flips decoderRunning false when the loop exits and on shutdown",
@@ -3752,6 +3924,35 @@
       "BATCH whole-batch rejection: the rest of the class the real on-chain corpus never suppresses a batch whose ISSUEs are all dotted children",
       "BATCH whole-batch rejection: the rest of the class the real on-chain corpus suppresses only batches the indexer really rejects whole, and says how many"
     ],
+    "ee9ba3e7390b0b2f": [
+      "Database#countReorgDeletesAboveTip() THROWS instead of coercing malformed block_index values to zero",
+      "Database#countReorgDeletesAboveTip() THROWS on a marker payload that is not the expected array",
+      "Database#countReorgDeletesAboveTip() THROWS on a non-numeric block_index",
+      "Database#countReorgDeletesAboveTip() THROWS on an unparseable marker payload",
+      "Database#countReorgDeletesAboveTip() bounds the scan, and refuses a nonsense bound rather than emitting it as SQL",
+      "Database#countReorgDeletesAboveTip() continues to accept a legacy digit-string block_index",
+      "Database#countReorgDeletesAboveTip() counts a height once even when it was deleted, re-synced and deleted again",
+      "Database#countReorgDeletesAboveTip() counts only the marked heights above the current tip",
+      "Database#countReorgDeletesAboveTip() handles the pre-M-12 multi-entry payload shape",
+      "Database#countReorgDeletesAboveTip() paging finds a marker older than one full default page",
+      "Database#countReorgDeletesAboveTip() paging pages past newer re-deletes to markers that remain above the tip",
+      "Database#countReorgDeletesAboveTip() paging reads a trailing empty page when the row count is an exact page multiple",
+      "Database#countReorgDeletesAboveTip() paging still rejects an unreadable payload found on a later page",
+      "Database#countReorgDeletesAboveTip() paging throws on an unreadable marker id",
+      "Database#countReorgDeletesAboveTip() paging throws when a driver returns a non-advancing page",
+      "Database#countReorgDeletesAboveTip() propagates a tip read that could not be answered, rather than counting against a guess",
+      "Database#countReorgDeletesAboveTip() returns zero on a database with no REORG markers at all",
+      "Database#countReorgDeletesAboveTip() scans beyond the 5006-block litecoin testnet ceiling by default",
+      "verifyReorg: a re-deleted height does not shrink the carried-over depth counts every distinct height above the tip when repeat markers fill the newest rows",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker deletes nothing at all when the prior depth cannot be read",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker names both halves of the depth in the abort message, so the operator sees the resume",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker recovers when the read fault is transient",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker refuses the FIRST delete when the committed REORG markers already reach the ceiling",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker spends only the depth that is left, then aborts",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker still refuses on the halt marker when one DID survive, before counting anything",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker treats a prior depth that is not a non-negative integer as a read fault, deleting nothing",
+      "verifyReorg: the safe-depth ceiling survives a lost halt marker without the durable count, a restart spends a whole fresh budget"
+    ],
     "f068ea30d6afb5a5": [
       "DISPENSER PRICE v1 oracle-fee output capture activation gate captures at and above the flag-day on mainnet",
       "DISPENSER PRICE v1 oracle-fee output capture activation gate captures nothing on mainnet below the flag-day",
@@ -3815,15 +4016,6 @@
       "collapseRegistrationsByKey returns objects that do not alias input candidates",
       "collapseRegistrationsByKey skips missing candidates and candidates without an address"
     ],
-    "f45010ff7d50d33a": [
-      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions heals a ledger recording the guarded revision (50a5e83)",
-      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions heals a ledger recording the original shipped revision (8151979)",
-      "runMigrations() checksum re-bless path @regression 2026-05-28-unique-index-tables.sql historical revisions still fails closed on a revision that was never shipped",
-      "runMigrations() checksum re-bless path @regression heals a recorded checksum listed in `from` (list form) to the blessed hash",
-      "runMigrations() checksum re-bless path @regression heals from a single-string `from` (indexer-parity form)",
-      "runMigrations() checksum re-bless path @regression is a no-op when the recorded checksum already matches the file",
-      "runMigrations() checksum re-bless path @regression still fails closed on an unpinned recorded checksum (immutability guard intact)"
-    ],
     "f505ba8dce326503": [
       "CE-02: RPC Timeout Storm getBlockHash should propagate errors without retry",
       "CE-02: RPC Timeout Storm getBlockHeader should NOT retry on non-timeout errors",
@@ -3880,13 +4072,13 @@
   },
   "scripts": {
     "test": {
-      "fileCount": 268,
-      "titleCount": 2357,
+      "fileCount": 285,
+      "titleCount": 2515,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
         "test/unit/apply_bufferutils_patch.test.js": "d002ffc05ec60ec9",
-        "test/unit/apply_bufferutils_patch_twin_parity.test.js": "d104a881d7ea316d",
+        "test/unit/apply_bufferutils_patch_twin_parity.test.js": "da995bb58b043e5a",
         "test/unit/auxpow_reassembly.test.js": "67e3c12ff1c288e7",
         "test/unit/auxpow_strip_parity.test.js": "96d16870983b15c4",
         "test/unit/batch_cost_prefilter_limit.test.js": "2cf943c1ba6763ad",
@@ -3913,7 +4105,7 @@
         "test/unit/batch_sub_command_name_gate.test.js": "9e46baeb57dabf64",
         "test/unit/batch_sub_command_name_gate.test/a_provably_rejected_sub_command_suppresses_the_whole_capture_view.test.js": "e594278f2f7a35c1",
         "test/unit/batch_sub_command_name_gate.test/sub_command_action_names_are_alias_expanded_above_the_gate.test.js": "5bcd0aa5ee8952ac",
-        "test/unit/batch_sub_command_name_gate.test/the_indexer_side_of_the_argument_driven_not_asserted.test.js": "9c60729c4afc15d8",
+        "test/unit/batch_sub_command_name_gate.test/the_indexer_side_of_the_argument_driven_not_asserted.test.js": "91b8cf977c7e7388",
         "test/unit/batch_sub_command_output_capture_activation.test.js": "c3dab6aacd71c13e",
         "test/unit/batch_sub_command_output_capture_activation.test/batch_sub_command_split.test.js": "a3fabf061091f85f",
         "test/unit/batch_sub_command_output_capture_activation.test/capture_command_view.test.js": "8c36dc1c9a2a4e96",
@@ -3941,9 +4133,9 @@
         "test/unit/chain_genesis_pin.test.js": "e697767e491d29b9",
         "test/unit/chain_identity_gate.test.js": "4b21d3e40dadf41e",
         "test/unit/chunk_lane_commit_fetch.test.js": "492934dde4710b5e",
-        "test/unit/coins_conformance.test.js": "63016c2f7cde007d",
+        "test/unit/coins_conformance.test.js": "62350724e6ec7a9d",
         "test/unit/compiled_push_size_conformance.test.js": "be256411308fe4e8",
-        "test/unit/consensus_pin_boot.test.js": "b3bae8599c655a50",
+        "test/unit/consensus_pin_boot.test.js": "15f6bfac3d95a05e",
         "test/unit/coverage_thresholds_sync.test.js": "15a40e4df3b0929a",
         "test/unit/crash_reporting.test.js": "8a87ff6abaa5f1be",
         "test/unit/crypto_networks.test.js": "1f849fc3813cbd69",
@@ -3953,7 +4145,7 @@
         "test/unit/db.test/03_database_parse_expected_columns.test.js": "b9e074be5f4de603",
         "test/unit/db.test/04_database_transaction_lock_queue.test.js": "e7f696b18c93ae6d",
         "test/unit/db.test/05_database_parse_expected_indexes.test.js": "0421fc1806b28494",
-        "test/unit/db.test/06_database_reconcile_table_indexes.test.js": "646499266a236557",
+        "test/unit/db.test/06_database_reconcile_table_indexes.test.js": "b9d6a6d3e089b706",
         "test/unit/db.test/07_database_alter_table_for_drift_relax.test.js": "27ecad4de8e629a8",
         "test/unit/db.test/08_database_transaction_lock_release_on_failure.test.js": "1c8626c6adddaf9b",
         "test/unit/db/migration_query_timeout.test.js": "376df582d23998da",
@@ -3991,7 +4183,7 @@
         "test/unit/decoder_stress_sweep.test.js": "2688f09a55bfb453",
         "test/unit/decoder_tip_stale_surface.test.js": "cdab1aa16d30bd48",
         "test/unit/decoder_tip_stale_surface.test/01_reorg_halt_gauges.test.js": "2d79fc18db20fb8c",
-        "test/unit/dispenser_address_id_collapse_activation.test.js": "43609e549b3dee84",
+        "test/unit/dispenser_address_id_collapse_activation.test.js": "a547be0ae854c011",
         "test/unit/dispenser_address_key.test.js": "6579d4ea0926bf01",
         "test/unit/dispenser_cancel_edit_db.test.js": "80d233d9d6bb2811",
         "test/unit/dispenser_cancel_grace.test.js": "86ef365e34f8bfd3",
@@ -3999,7 +4191,7 @@
         "test/unit/dispenser_cancel_grace.test/block_time_gate_map.test.js": "a1cc9a9cc14fe706",
         "test/unit/dispenser_cancel_grace_activation.test.js": "88ab629ba53398a7",
         "test/unit/dispenser_cancel_grace_parent_floor.test.js": "d618afbed6c9aef8",
-        "test/unit/dispenser_cancel_grace_parent_floor_activation.test.js": "34bac8b72829a9ac",
+        "test/unit/dispenser_cancel_grace_parent_floor_activation.test.js": "5d7dc9e3ff81be2a",
         "test/unit/dispenser_exact_integer_expiration.test.js": "50a477cef0e33403",
         "test/unit/dispenser_expiry_realign.test.js": "df84d924c9729396",
         "test/unit/dispenser_expiry_realign_activation.test.js": "820204db57b071e9",
@@ -4017,16 +4209,20 @@
         "test/unit/dispenser_protocol_time.test.js": "25603dbc161ae5b3",
         "test/unit/dispenser_purge_failure_count.test.js": "3219370f321e36fa",
         "test/unit/dispenser_purge_grace.test.js": "98dd8c6fd3e3decd",
-        "test/unit/dispenser_purge_grace_activation.test.js": "14b08a9944b65284",
-        "test/unit/dispenser_safe_depth.test.js": "48dee2bb9f8949a5",
+        "test/unit/dispenser_purge_grace_activation.test.js": "952b1e289a8b4bc9",
+        "test/unit/dispenser_safe_depth.test.js": "76e74ef9076ee63f",
         "test/unit/dispenser_wide_expiration.test.js": "6bd66f9fde20eca8",
         "test/unit/duplicate_transaction_insert_rollback.test.js": "403aa81f64e27705",
         "test/unit/extract_pubkey_p2sh.test.js": "7699bcdf628d92c3",
         "test/unit/fee_destination.test.js": "0c8454135e113a90",
-        "test/unit/getmempool_stale_read.test.js": "c325d4f8e6e88d28",
+        "test/unit/getmempool_stale_read.test.js": "ca94041e47df3a01",
+        "test/unit/json_rpc_client.test/01_json_rpc_transport.test.js": "a396f6f337dd04f5",
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
         "test/unit/litecoin_block.test.js": "5ecf90a69618e860",
+        "test/unit/log_field.test/01_log_field.test.js": "d28a3050bbf044d5",
+        "test/unit/log_field.test/02_decoder_log_field_handlers.test.js": "de491d375dc57a79",
+        "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",
@@ -4037,11 +4233,11 @@
         "test/unit/migrate_status.test.js": "4fd0a29c075465f3",
         "test/unit/migration_preconditions.test.js": "e9d4bf9e39d8e63a",
         "test/unit/migration_preconditions.test/01_widen_ids_baseline_predicate.test.js": "531b63fa60260bea",
-        "test/unit/migration_preconditions_bigint.test.js": "47c0720002969b72",
+        "test/unit/migration_preconditions_bigint.test.js": "6e19e7b2946d1a09",
         "test/unit/migration_runner.test.js": "1fe4c0f9111bdecb",
         "test/unit/migration_runner.test/01_committed_migrations_declare_intent.test.js": "7f7188e573845b94",
         "test/unit/migration_runner.test/02_database_migration_checksum_rebaselines.test.js": "35cbf8a92b2e7c36",
-        "test/unit/migration_runner.test/03_run_migrations_checksum_re_bless_path.test.js": "f45010ff7d50d33a",
+        "test/unit/migration_runner.test/03_run_migrations_checksum_re_bless_path.test.js": "ad65bba9f102c236",
         "test/unit/migration_runner.test/04_run_migrations_file_opts_only_scoping.test.js": "7d9c9de23dc8610e",
         "test/unit/migration_runner.test/05_run_migrations_migration_preconditions.test.js": "b9d84db0edbc4eae",
         "test/unit/migration_runner.test/06_database_split_sql_statements.test.js": "45857eb89566bdb3",
@@ -4055,21 +4251,23 @@
         "test/unit/migration_runner.test/14_destructive_guard_engine.test.js": "0406fb865bdaa059",
         "test/unit/migration_runner.test/15_destructive_guard_drop_target.test.js": "94d278f823552144",
         "test/unit/migration_runner.test/16_destructive_guard_quoted_comments.test.js": "4edb863dbbb574cc",
-        "test/unit/migration_runner.test/17_live_schema_guard_types.test.js": "8a5d5b0d051bc1ea",
+        "test/unit/migration_runner.test/17_live_schema_guard_types.test.js": "9c6ed6ac8dfdb0e1",
         "test/unit/migration_runner.test/18_destructive_guard_lock_wait.test.js": "cdee7ff351a1e063",
         "test/unit/migration_runner.test/19_key_witness_guard.test.js": "9bd15abd96c0f43f",
         "test/unit/migration_runner.test/20_declared_key_drop_guard.test.js": "b2f89504900651c4",
+        "test/unit/migration_runner.test/live_schema_guard.test/safety.test.js": "2487f893148a838d",
         "test/unit/migration_runner.test/safety/21_migration_connection_sql_mode.test.js": "d2b5d30fc386f341",
         "test/unit/migration_runner.test/safety/22_destructive_guard_foreign_key.test.js": "e50e30ab1510265c",
         "test/unit/migration_runner.test/safety/23_ignore_modifier_guard.test.js": "fb25d29ee0e896f8",
         "test/unit/migrations_ledger_datetime.test.js": "2a6097257b0a2986",
         "test/unit/node_catch_up_wait.test.js": "46c1ff5e983901ad",
         "test/unit/node_catching_up_status.test.js": "d19fabd24013167c",
-        "test/unit/node_reachability_status.test.js": "09f6b21d4c9c4493",
+        "test/unit/node_reachability_status.test.js": "0a9fc46fa0f6bb51",
         "test/unit/node_url_failover.test.js": "df1a7438428d2073",
+        "test/unit/observability_log_shipper_rework.test.js": "052b5820aeec09d8",
         "test/unit/oracle_fee_output_activation_conformance.test.js": "eb049ebf43c69706",
         "test/unit/parse_loop_quarantine.test.js": "6feb29bc635481aa",
-        "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "5a8722b31c61ebf3",
+        "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "d7b38219dac9f2c5",
         "test/unit/parse_loop_quarantine_restart.test.js": "9bc574d40b343422",
         "test/unit/parse_transaction.test.js": "34eae4de07524b3b",
         "test/unit/parse_transaction.test/01_parse_transaction_multisig_and_extraction.test.js": "e2dc1e87963a2b20",
@@ -4078,6 +4276,7 @@
         "test/unit/parse_transaction.test/04_get_source_from_output.test.js": "e593e0d867a3ce4f",
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
         "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "1fe5ca74d7732601",
+        "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
         "test/unit/protocol_time_caller_order.test.js": "d18469488f659a45",
@@ -4085,22 +4284,27 @@
         "test/unit/raw_transaction_queue_full_503.test.js": "07b573c826a281bb",
         "test/unit/raw_transaction_shape_guard.test.js": "a30a253f8b183809",
         "test/unit/remove_obfuscation.test.js": "0eb0aadd100cef95",
-        "test/unit/reorg_depth_across_restart.test.js": "cb25ed0b62ac6428",
+        "test/unit/reorg_depth_across_restart.test.js": "ee9ba3e7390b0b2f",
         "test/unit/reorg_halt_clear.test.js": "dbef882bb2e58f54",
         "test/unit/reorg_halt_clear.test/01_clear_confirms_on_read_back.test.js": "2a151fa9a71c2a05",
         "test/unit/reorg_halt_clear.test/02_unaudited_clear_row_fails_closed.test.js": "383edaa2d7dc2c40",
+        "test/unit/reorg_halt_clear.test/03_clear_checks_sql_mode_on_writing_connection.test.js": "5db645967f35d568",
         "test/unit/reorg_halt_park.test.js": "b6be0fd71f5537fb",
+        "test/unit/reorg_halt_races/clear_binding.test.js": "c8c4b0b8d945b63a",
+        "test/unit/reorg_halt_races/rollback_clear_lock.test.js": "58decba5b629a9a1",
+        "test/unit/reorg_halt_races/rollback_session_delete.test.js": "6f3ab82a49288e70",
         "test/unit/reorg_halt_surface.test.js": "55b9e59fe040c5da",
         "test/unit/reorg_halt_surface.test/01_empty_probe_answer_keeps_the_halt.test.js": "6108c204ee3d7617",
+        "test/unit/reorg_halt_surface.test/01_live_halt_clears_stale_clear.test.js": "d66e279206fceab3",
         "test/unit/reorg_recovery.test/01_reorg_recovery_paths.test.js": "4905b2fbd0beb328",
         "test/unit/reorg_recovery.test/02_halted_walk_hostile_node.test.js": "dc8674eed52e008e",
         "test/unit/reorg_recovery.test/03_reorged_away_proof.test.js": "48954a79b1d861d7",
-        "test/unit/reorg_recovery.test/04_boot_park_fails_closed.test.js": "e02a355062992f4c",
+        "test/unit/reorg_recovery.test/04_boot_park_fails_closed.test.js": "5ccd38c73091aca6",
         "test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js": "105d30d13fc473e0",
         "test/unit/reorg_table_coverage.test.js": "8d1ac41b3c8d3fc3",
         "test/unit/repo/fixture_ports.test.js": "dc378898866ff01a",
         "test/unit/rollback_resets_log_counters.test.js": "5cfed9e3a4b47dd7",
-        "test/unit/roundtrip.test.js": "319d38eebd8ba22a",
+        "test/unit/roundtrip.test.js": "3a9ba496f492beac",
         "test/unit/roundtrip_conformance.test.js": "99f5849afe3a05b0",
         "test/unit/roundtrip_conformance.test/01_stored_record_invariants.test.js": "6493fa1a8a127b37",
         "test/unit/roundtrip_conformance.test/02_byte_identity_to_encoder_original.test.js": "b890eff5e5d00764",
@@ -4110,9 +4314,12 @@
         "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "85b2c4212474b7ca",
         "test/unit/rpc_lookup_failure.test/03_start_refuses_a_dogecoin_decoder_with_an_inactive_bigint_reader.test.js": "4488beb4be8efd3a",
         "test/unit/rpc_retry_exhaustion_identity.test.js": "3f8698af9d3d592f",
-        "test/unit/security/configuration/dependency_advisories.test.js": "5cc2b8143bdd5808",
+        "test/unit/security/configuration/dependency_advisories.test.js": "88d02f3eb79e7a61",
+        "test/unit/security_patterns/listener_lifetimes.test.js": "7a0af7164f608c6b",
         "test/unit/shutdown.test.js": "d95e16bf3de27c70",
         "test/unit/sibling_coverage.test.js": "d8d1e52267ea606f",
+        "test/unit/source_resolution/envelope_key_binding_source.test.js": "2db190b6fdc57686",
+        "test/unit/source_resolution/p2sh_wallet_input_source.test.js": "d0f0c6c79b8b0a71",
         "test/unit/sql_no_timestamp_columns.test.js": "c33b5d628af07096",
         "test/unit/sql_quote_backslash_escapes.test.js": "b72d4e6d05233677",
         "test/unit/sql_schema_parse_coverage.test.js": "631abe31f2c944c0",
@@ -4120,10 +4327,11 @@
         "test/unit/status_stale_tip_field.test.js": "7ee2d8b6ab3965a7",
         "test/unit/taproot_envelope.test.js": "bf2c76cad3b8a7fc",
         "test/unit/taproot_envelope.test/01_envelope_recognition_height_envelope_active_at.test.js": "2c50360ec142d262",
-        "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": "222d1bde1d8da99f",
+        "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": "04149459ac7befd7",
         "test/unit/taproot_envelope.test/03_per_encoding_4_ceiling.test.js": "0ab9816c47311b1c",
         "test/unit/taproot_envelope.test/04_carrier_arbitration_3_8_height_gated.test.js": "4ba2e505b3f4a9a0",
         "test/unit/taproot_envelope.test/05_constants_conformance.test.js": "5ea20e09507c7a24",
+        "test/unit/taproot_envelope.test/06_decoder_gate_registry_conformance.test.js": "127ee7ed929b76ef",
         "test/unit/taproot_envelope.test/06_wire_fidelity_with_the_shipped_encoder_sibling_gated.test.js": "41c7af9fde59dd5a",
         "test/unit/taproot_envelope.test/07_envelope_source_pubkey_capture.test.js": "0c5f9fce59434a2d",
         "test/unit/taproot_envelope_published_vectors.test.js": "914b98b3994edc4c",
@@ -4150,7 +4358,8 @@
         "test/unit/xchain_decoder.test/02_xchain_decoder_verify_reorg_edge_cases.test.js": "2f9e2cc055d5ee1e",
         "test/unit/xchain_decoder.test/03_xchain_decoder_aux_pow_chain_identity_forcing.test.js": "5b918d471e1d540e",
         "test/unit/xchain_decoder.test/04_xchain_decoder_max_action_data_length.test.js": "d50352784a92157f",
-        "test/unit/xchain_decoder.test/05_xchain_decoder_duplicate_transaction_output_rollback.test.js": "f1f04419f789bac2"
+        "test/unit/xchain_decoder.test/05_xchain_decoder_duplicate_transaction_output_rollback.test.js": "f1f04419f789bac2",
+        "test/unit/xchain_decoder.test/06_sync_status_unread_tip.test.js": "65fa6d4cbda53cf1"
       }
     },
     "test:bench": {
@@ -4452,13 +4661,13 @@
       }
     },
     "test:unit": {
-      "fileCount": 268,
-      "titleCount": 2357,
+      "fileCount": 285,
+      "titleCount": 2515,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
         "test/unit/apply_bufferutils_patch.test.js": "d002ffc05ec60ec9",
-        "test/unit/apply_bufferutils_patch_twin_parity.test.js": "d104a881d7ea316d",
+        "test/unit/apply_bufferutils_patch_twin_parity.test.js": "da995bb58b043e5a",
         "test/unit/auxpow_reassembly.test.js": "67e3c12ff1c288e7",
         "test/unit/auxpow_strip_parity.test.js": "96d16870983b15c4",
         "test/unit/batch_cost_prefilter_limit.test.js": "2cf943c1ba6763ad",
@@ -4485,7 +4694,7 @@
         "test/unit/batch_sub_command_name_gate.test.js": "9e46baeb57dabf64",
         "test/unit/batch_sub_command_name_gate.test/a_provably_rejected_sub_command_suppresses_the_whole_capture_view.test.js": "e594278f2f7a35c1",
         "test/unit/batch_sub_command_name_gate.test/sub_command_action_names_are_alias_expanded_above_the_gate.test.js": "5bcd0aa5ee8952ac",
-        "test/unit/batch_sub_command_name_gate.test/the_indexer_side_of_the_argument_driven_not_asserted.test.js": "9c60729c4afc15d8",
+        "test/unit/batch_sub_command_name_gate.test/the_indexer_side_of_the_argument_driven_not_asserted.test.js": "91b8cf977c7e7388",
         "test/unit/batch_sub_command_output_capture_activation.test.js": "c3dab6aacd71c13e",
         "test/unit/batch_sub_command_output_capture_activation.test/batch_sub_command_split.test.js": "a3fabf061091f85f",
         "test/unit/batch_sub_command_output_capture_activation.test/capture_command_view.test.js": "8c36dc1c9a2a4e96",
@@ -4513,9 +4722,9 @@
         "test/unit/chain_genesis_pin.test.js": "e697767e491d29b9",
         "test/unit/chain_identity_gate.test.js": "4b21d3e40dadf41e",
         "test/unit/chunk_lane_commit_fetch.test.js": "492934dde4710b5e",
-        "test/unit/coins_conformance.test.js": "63016c2f7cde007d",
+        "test/unit/coins_conformance.test.js": "62350724e6ec7a9d",
         "test/unit/compiled_push_size_conformance.test.js": "be256411308fe4e8",
-        "test/unit/consensus_pin_boot.test.js": "b3bae8599c655a50",
+        "test/unit/consensus_pin_boot.test.js": "15f6bfac3d95a05e",
         "test/unit/coverage_thresholds_sync.test.js": "15a40e4df3b0929a",
         "test/unit/crash_reporting.test.js": "8a87ff6abaa5f1be",
         "test/unit/crypto_networks.test.js": "1f849fc3813cbd69",
@@ -4525,7 +4734,7 @@
         "test/unit/db.test/03_database_parse_expected_columns.test.js": "b9e074be5f4de603",
         "test/unit/db.test/04_database_transaction_lock_queue.test.js": "e7f696b18c93ae6d",
         "test/unit/db.test/05_database_parse_expected_indexes.test.js": "0421fc1806b28494",
-        "test/unit/db.test/06_database_reconcile_table_indexes.test.js": "646499266a236557",
+        "test/unit/db.test/06_database_reconcile_table_indexes.test.js": "b9d6a6d3e089b706",
         "test/unit/db.test/07_database_alter_table_for_drift_relax.test.js": "27ecad4de8e629a8",
         "test/unit/db.test/08_database_transaction_lock_release_on_failure.test.js": "1c8626c6adddaf9b",
         "test/unit/db/migration_query_timeout.test.js": "376df582d23998da",
@@ -4563,7 +4772,7 @@
         "test/unit/decoder_stress_sweep.test.js": "2688f09a55bfb453",
         "test/unit/decoder_tip_stale_surface.test.js": "cdab1aa16d30bd48",
         "test/unit/decoder_tip_stale_surface.test/01_reorg_halt_gauges.test.js": "2d79fc18db20fb8c",
-        "test/unit/dispenser_address_id_collapse_activation.test.js": "43609e549b3dee84",
+        "test/unit/dispenser_address_id_collapse_activation.test.js": "a547be0ae854c011",
         "test/unit/dispenser_address_key.test.js": "6579d4ea0926bf01",
         "test/unit/dispenser_cancel_edit_db.test.js": "80d233d9d6bb2811",
         "test/unit/dispenser_cancel_grace.test.js": "86ef365e34f8bfd3",
@@ -4571,7 +4780,7 @@
         "test/unit/dispenser_cancel_grace.test/block_time_gate_map.test.js": "a1cc9a9cc14fe706",
         "test/unit/dispenser_cancel_grace_activation.test.js": "88ab629ba53398a7",
         "test/unit/dispenser_cancel_grace_parent_floor.test.js": "d618afbed6c9aef8",
-        "test/unit/dispenser_cancel_grace_parent_floor_activation.test.js": "34bac8b72829a9ac",
+        "test/unit/dispenser_cancel_grace_parent_floor_activation.test.js": "5d7dc9e3ff81be2a",
         "test/unit/dispenser_exact_integer_expiration.test.js": "50a477cef0e33403",
         "test/unit/dispenser_expiry_realign.test.js": "df84d924c9729396",
         "test/unit/dispenser_expiry_realign_activation.test.js": "820204db57b071e9",
@@ -4589,16 +4798,20 @@
         "test/unit/dispenser_protocol_time.test.js": "25603dbc161ae5b3",
         "test/unit/dispenser_purge_failure_count.test.js": "3219370f321e36fa",
         "test/unit/dispenser_purge_grace.test.js": "98dd8c6fd3e3decd",
-        "test/unit/dispenser_purge_grace_activation.test.js": "14b08a9944b65284",
-        "test/unit/dispenser_safe_depth.test.js": "48dee2bb9f8949a5",
+        "test/unit/dispenser_purge_grace_activation.test.js": "952b1e289a8b4bc9",
+        "test/unit/dispenser_safe_depth.test.js": "76e74ef9076ee63f",
         "test/unit/dispenser_wide_expiration.test.js": "6bd66f9fde20eca8",
         "test/unit/duplicate_transaction_insert_rollback.test.js": "403aa81f64e27705",
         "test/unit/extract_pubkey_p2sh.test.js": "7699bcdf628d92c3",
         "test/unit/fee_destination.test.js": "0c8454135e113a90",
-        "test/unit/getmempool_stale_read.test.js": "c325d4f8e6e88d28",
+        "test/unit/getmempool_stale_read.test.js": "ca94041e47df3a01",
+        "test/unit/json_rpc_client.test/01_json_rpc_transport.test.js": "a396f6f337dd04f5",
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
         "test/unit/litecoin_block.test.js": "5ecf90a69618e860",
+        "test/unit/log_field.test/01_log_field.test.js": "d28a3050bbf044d5",
+        "test/unit/log_field.test/02_decoder_log_field_handlers.test.js": "de491d375dc57a79",
+        "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",
@@ -4609,11 +4822,11 @@
         "test/unit/migrate_status.test.js": "4fd0a29c075465f3",
         "test/unit/migration_preconditions.test.js": "e9d4bf9e39d8e63a",
         "test/unit/migration_preconditions.test/01_widen_ids_baseline_predicate.test.js": "531b63fa60260bea",
-        "test/unit/migration_preconditions_bigint.test.js": "47c0720002969b72",
+        "test/unit/migration_preconditions_bigint.test.js": "6e19e7b2946d1a09",
         "test/unit/migration_runner.test.js": "1fe4c0f9111bdecb",
         "test/unit/migration_runner.test/01_committed_migrations_declare_intent.test.js": "7f7188e573845b94",
         "test/unit/migration_runner.test/02_database_migration_checksum_rebaselines.test.js": "35cbf8a92b2e7c36",
-        "test/unit/migration_runner.test/03_run_migrations_checksum_re_bless_path.test.js": "f45010ff7d50d33a",
+        "test/unit/migration_runner.test/03_run_migrations_checksum_re_bless_path.test.js": "ad65bba9f102c236",
         "test/unit/migration_runner.test/04_run_migrations_file_opts_only_scoping.test.js": "7d9c9de23dc8610e",
         "test/unit/migration_runner.test/05_run_migrations_migration_preconditions.test.js": "b9d84db0edbc4eae",
         "test/unit/migration_runner.test/06_database_split_sql_statements.test.js": "45857eb89566bdb3",
@@ -4627,21 +4840,23 @@
         "test/unit/migration_runner.test/14_destructive_guard_engine.test.js": "0406fb865bdaa059",
         "test/unit/migration_runner.test/15_destructive_guard_drop_target.test.js": "94d278f823552144",
         "test/unit/migration_runner.test/16_destructive_guard_quoted_comments.test.js": "4edb863dbbb574cc",
-        "test/unit/migration_runner.test/17_live_schema_guard_types.test.js": "8a5d5b0d051bc1ea",
+        "test/unit/migration_runner.test/17_live_schema_guard_types.test.js": "9c6ed6ac8dfdb0e1",
         "test/unit/migration_runner.test/18_destructive_guard_lock_wait.test.js": "cdee7ff351a1e063",
         "test/unit/migration_runner.test/19_key_witness_guard.test.js": "9bd15abd96c0f43f",
         "test/unit/migration_runner.test/20_declared_key_drop_guard.test.js": "b2f89504900651c4",
+        "test/unit/migration_runner.test/live_schema_guard.test/safety.test.js": "2487f893148a838d",
         "test/unit/migration_runner.test/safety/21_migration_connection_sql_mode.test.js": "d2b5d30fc386f341",
         "test/unit/migration_runner.test/safety/22_destructive_guard_foreign_key.test.js": "e50e30ab1510265c",
         "test/unit/migration_runner.test/safety/23_ignore_modifier_guard.test.js": "fb25d29ee0e896f8",
         "test/unit/migrations_ledger_datetime.test.js": "2a6097257b0a2986",
         "test/unit/node_catch_up_wait.test.js": "46c1ff5e983901ad",
         "test/unit/node_catching_up_status.test.js": "d19fabd24013167c",
-        "test/unit/node_reachability_status.test.js": "09f6b21d4c9c4493",
+        "test/unit/node_reachability_status.test.js": "0a9fc46fa0f6bb51",
         "test/unit/node_url_failover.test.js": "df1a7438428d2073",
+        "test/unit/observability_log_shipper_rework.test.js": "052b5820aeec09d8",
         "test/unit/oracle_fee_output_activation_conformance.test.js": "eb049ebf43c69706",
         "test/unit/parse_loop_quarantine.test.js": "6feb29bc635481aa",
-        "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "5a8722b31c61ebf3",
+        "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "d7b38219dac9f2c5",
         "test/unit/parse_loop_quarantine_restart.test.js": "9bc574d40b343422",
         "test/unit/parse_transaction.test.js": "34eae4de07524b3b",
         "test/unit/parse_transaction.test/01_parse_transaction_multisig_and_extraction.test.js": "e2dc1e87963a2b20",
@@ -4650,6 +4865,7 @@
         "test/unit/parse_transaction.test/04_get_source_from_output.test.js": "e593e0d867a3ce4f",
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
         "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "1fe5ca74d7732601",
+        "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
         "test/unit/protocol_time_caller_order.test.js": "d18469488f659a45",
@@ -4657,22 +4873,27 @@
         "test/unit/raw_transaction_queue_full_503.test.js": "07b573c826a281bb",
         "test/unit/raw_transaction_shape_guard.test.js": "a30a253f8b183809",
         "test/unit/remove_obfuscation.test.js": "0eb0aadd100cef95",
-        "test/unit/reorg_depth_across_restart.test.js": "cb25ed0b62ac6428",
+        "test/unit/reorg_depth_across_restart.test.js": "ee9ba3e7390b0b2f",
         "test/unit/reorg_halt_clear.test.js": "dbef882bb2e58f54",
         "test/unit/reorg_halt_clear.test/01_clear_confirms_on_read_back.test.js": "2a151fa9a71c2a05",
         "test/unit/reorg_halt_clear.test/02_unaudited_clear_row_fails_closed.test.js": "383edaa2d7dc2c40",
+        "test/unit/reorg_halt_clear.test/03_clear_checks_sql_mode_on_writing_connection.test.js": "5db645967f35d568",
         "test/unit/reorg_halt_park.test.js": "b6be0fd71f5537fb",
+        "test/unit/reorg_halt_races/clear_binding.test.js": "c8c4b0b8d945b63a",
+        "test/unit/reorg_halt_races/rollback_clear_lock.test.js": "58decba5b629a9a1",
+        "test/unit/reorg_halt_races/rollback_session_delete.test.js": "6f3ab82a49288e70",
         "test/unit/reorg_halt_surface.test.js": "55b9e59fe040c5da",
         "test/unit/reorg_halt_surface.test/01_empty_probe_answer_keeps_the_halt.test.js": "6108c204ee3d7617",
+        "test/unit/reorg_halt_surface.test/01_live_halt_clears_stale_clear.test.js": "d66e279206fceab3",
         "test/unit/reorg_recovery.test/01_reorg_recovery_paths.test.js": "4905b2fbd0beb328",
         "test/unit/reorg_recovery.test/02_halted_walk_hostile_node.test.js": "dc8674eed52e008e",
         "test/unit/reorg_recovery.test/03_reorged_away_proof.test.js": "48954a79b1d861d7",
-        "test/unit/reorg_recovery.test/04_boot_park_fails_closed.test.js": "e02a355062992f4c",
+        "test/unit/reorg_recovery.test/04_boot_park_fails_closed.test.js": "5ccd38c73091aca6",
         "test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js": "105d30d13fc473e0",
         "test/unit/reorg_table_coverage.test.js": "8d1ac41b3c8d3fc3",
         "test/unit/repo/fixture_ports.test.js": "dc378898866ff01a",
         "test/unit/rollback_resets_log_counters.test.js": "5cfed9e3a4b47dd7",
-        "test/unit/roundtrip.test.js": "319d38eebd8ba22a",
+        "test/unit/roundtrip.test.js": "3a9ba496f492beac",
         "test/unit/roundtrip_conformance.test.js": "99f5849afe3a05b0",
         "test/unit/roundtrip_conformance.test/01_stored_record_invariants.test.js": "6493fa1a8a127b37",
         "test/unit/roundtrip_conformance.test/02_byte_identity_to_encoder_original.test.js": "b890eff5e5d00764",
@@ -4682,9 +4903,12 @@
         "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "85b2c4212474b7ca",
         "test/unit/rpc_lookup_failure.test/03_start_refuses_a_dogecoin_decoder_with_an_inactive_bigint_reader.test.js": "4488beb4be8efd3a",
         "test/unit/rpc_retry_exhaustion_identity.test.js": "3f8698af9d3d592f",
-        "test/unit/security/configuration/dependency_advisories.test.js": "5cc2b8143bdd5808",
+        "test/unit/security/configuration/dependency_advisories.test.js": "88d02f3eb79e7a61",
+        "test/unit/security_patterns/listener_lifetimes.test.js": "7a0af7164f608c6b",
         "test/unit/shutdown.test.js": "d95e16bf3de27c70",
         "test/unit/sibling_coverage.test.js": "d8d1e52267ea606f",
+        "test/unit/source_resolution/envelope_key_binding_source.test.js": "2db190b6fdc57686",
+        "test/unit/source_resolution/p2sh_wallet_input_source.test.js": "d0f0c6c79b8b0a71",
         "test/unit/sql_no_timestamp_columns.test.js": "c33b5d628af07096",
         "test/unit/sql_quote_backslash_escapes.test.js": "b72d4e6d05233677",
         "test/unit/sql_schema_parse_coverage.test.js": "631abe31f2c944c0",
@@ -4692,10 +4916,11 @@
         "test/unit/status_stale_tip_field.test.js": "7ee2d8b6ab3965a7",
         "test/unit/taproot_envelope.test.js": "bf2c76cad3b8a7fc",
         "test/unit/taproot_envelope.test/01_envelope_recognition_height_envelope_active_at.test.js": "2c50360ec142d262",
-        "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": "222d1bde1d8da99f",
+        "test/unit/taproot_envelope.test/02_parse_transaction_golden_envelope_reveal.test.js": "04149459ac7befd7",
         "test/unit/taproot_envelope.test/03_per_encoding_4_ceiling.test.js": "0ab9816c47311b1c",
         "test/unit/taproot_envelope.test/04_carrier_arbitration_3_8_height_gated.test.js": "4ba2e505b3f4a9a0",
         "test/unit/taproot_envelope.test/05_constants_conformance.test.js": "5ea20e09507c7a24",
+        "test/unit/taproot_envelope.test/06_decoder_gate_registry_conformance.test.js": "127ee7ed929b76ef",
         "test/unit/taproot_envelope.test/06_wire_fidelity_with_the_shipped_encoder_sibling_gated.test.js": "41c7af9fde59dd5a",
         "test/unit/taproot_envelope.test/07_envelope_source_pubkey_capture.test.js": "0c5f9fce59434a2d",
         "test/unit/taproot_envelope_published_vectors.test.js": "914b98b3994edc4c",
@@ -4722,7 +4947,8 @@
         "test/unit/xchain_decoder.test/02_xchain_decoder_verify_reorg_edge_cases.test.js": "2f9e2cc055d5ee1e",
         "test/unit/xchain_decoder.test/03_xchain_decoder_aux_pow_chain_identity_forcing.test.js": "5b918d471e1d540e",
         "test/unit/xchain_decoder.test/04_xchain_decoder_max_action_data_length.test.js": "d50352784a92157f",
-        "test/unit/xchain_decoder.test/05_xchain_decoder_duplicate_transaction_output_rollback.test.js": "f1f04419f789bac2"
+        "test/unit/xchain_decoder.test/05_xchain_decoder_duplicate_transaction_output_rollback.test.js": "f1f04419f789bac2",
+        "test/unit/xchain_decoder.test/06_sync_status_unread_tip.test.js": "65fa6d4cbda53cf1"
       }
     }
   }

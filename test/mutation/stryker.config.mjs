@@ -14,7 +14,10 @@
 /** @type {import('@stryker-mutator/core').PartialStrykerOptions} */
 export default {
   // ── Plugins ────────────────────────────────────────────────────────────────
-  plugins: [],
+  // Stryker 10 still resolves several Mocha CLI helpers by their Mocha 11
+  // extensionless paths. Load its runner through the Mocha 12 compatibility
+  // plugin so per-test coverage remains available.
+  plugins: ['./test/mutation/mocha12_plugin.mjs'],
 
   // ── What to mutate ─────────────────────────────────────────────────────────
   // Excludes db.js (requires real MariaDB) and api.js (requires running server).
@@ -31,22 +34,36 @@ export default {
   ],
 
   // ── Test runner ────────────────────────────────────────────────────────────
-  testRunner: 'command',
-  commandRunner: {
-    command: "./node_modules/.bin/mocha --timeout 5000 --exit --require ./test/unit/support/setup.js 'test/unit/**/*.test.js' " +
-      "--ignore test/unit/action_manifest_conformance.test.js " +
-      "--ignore test/unit/chain_genesis_pin.test.js " +
-      "--ignore test/unit/chain_identity_gate.test.js " +
-      "--ignore test/unit/decoder_tip_stale_surface.test.js " +
-      "--ignore test/unit/node_catch_up_wait.test.js " +
-      "--ignore test/unit/node_catching_up_status.test.js " +
-      "--ignore test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js",
+  testRunner: 'mocha',
+  mochaOptions: {
+    require: ['test/unit/support/setup.js'],
+    spec: ['test/unit/**/*.test.js'],
+    ignore: [
+      'test/unit/action_manifest_conformance.test.js',
+      'test/unit/chain_genesis_pin.test.js',
+      'test/unit/chain_identity_gate.test.js',
+      'test/unit/decoder_tip_stale_surface.test.js',
+      'test/unit/node_catch_up_wait.test.js',
+      'test/unit/node_catching_up_status.test.js',
+      'test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js',
+    ],
+    config: 'test/mutation/.mocharc.mutation.yml',
+    'no-package': true,
   },
 
   // ── Coverage analysis ──────────────────────────────────────────────────────
-  // Mocha 12 no longer exposes the private module path used by the Stryker
-  // Mocha runner. The command runner is public-CLI-only and cannot map tests.
-  coverageAnalysis: 'off',
+  // Map each mutant to the tests that cover it instead of running the full
+  // unit suite once per mutant.
+  coverageAnalysis: 'perTest',
+
+  concurrency: 4,
+
+  // Protocol names and diagnostic text create large volumes of low-signal
+  // mutants, including replacements that exhaust a worker before timeout.
+  mutator: {
+    excludedMutations: ['StringLiteral'],
+  },
+  ignoreStatic: true,
 
   // ── Timing ─────────────────────────────────────────────────────────────────
   timeoutMS: 30000,
@@ -70,4 +87,5 @@ export default {
   },
 
   tempDirName: '.stryker-tmp',
+  cleanTempDir: 'always',
 };
