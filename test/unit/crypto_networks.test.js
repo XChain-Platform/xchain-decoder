@@ -130,8 +130,8 @@ describe('CryptoNetworks', () => {
 describe('CryptoNetworks', () => {
 
     describe('#getFirstBlock()', () => {
-        it('[REGRESSION P2] R-NET-005: should return 950000 for bitcoin-mainnet', () => {
-            assert.strictEqual(CryptoNetworks.getFirstBlock('bitcoin-mainnet'), 950000)
+        it('[REGRESSION P2] R-NET-005: should return 980200 for bitcoin-mainnet', () => {
+            assert.strictEqual(CryptoNetworks.getFirstBlock('bitcoin-mainnet'), 980200)
         })
 
         it('should return 149700 for bitcoin-testnet', () => {
@@ -146,8 +146,8 @@ describe('CryptoNetworks', () => {
             assert.strictEqual(CryptoNetworks.getFirstBlock('litecoin-testnet'), 4862500)
         })
 
-        it('[REGRESSION P2] R-NET-005: should return 6240000 for dogecoin-mainnet', () => {
-            assert.strictEqual(CryptoNetworks.getFirstBlock('dogecoin-mainnet'), 6240000)
+        it('[REGRESSION P2] R-NET-005: should return 6498500 for dogecoin-mainnet', () => {
+            assert.strictEqual(CryptoNetworks.getFirstBlock('dogecoin-mainnet'), 6498500)
         })
 
         it('should return 67847500 for dogecoin-testnet', () => {
