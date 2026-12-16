@@ -10,10 +10,11 @@
 
 const assert = require('assert')
 const XChainDecoder = require('../../../src/XChainDecoder')
+const XChainBlockDecoder = require('../../../src/chain/XChainBlockDecoder')
 const { buildDecoder, fakeTx } = require('./helpers/decoder_harness')
 
 const OUTER_TITLE = 'XChainDecoder RPC-lookup + rollback-signal hardening'
-const BLOCK_TITLE = 'wire-decode faults escape untagged'
+const BLOCK_TITLE = 'wire-decode faults retain their deterministic tag'
 const BAD_HEX = 'deadbeef'
 
 function decodeFaultDecoder(feeDestination = null) {
@@ -22,14 +23,16 @@ function decodeFaultDecoder(feeDestination = null) {
     )
     decoder.connector = { getRawTransaction: async () => BAD_HEX }
     decoder.xchainBlockDecoder = {
-        transactionFromHex: () => { throw new Error('RangeError: value out of range') }
+        transactionFromHex: () => { throw new XChainBlockDecoder.TransactionParseError('value out of range') }
     }
     return decoder
 }
 
-function untagged(err) {
+function deterministicContentError(err) {
     assert.strictEqual(err.rpcLookupFailure, undefined,
         'a decode fault must not be tagged as a transport fault')
+    assert.strictEqual(err.code, 'ERR_TRANSACTION_PARSE',
+        'a decode fault must retain its deterministic parse tag')
     return true
 }
 
@@ -43,13 +46,13 @@ describe(OUTER_TITLE, function () {
     this.timeout(0)
 
     describe(BLOCK_TITLE, function () {
-        it('getSourceFromOutput: an undecodable prevout throws untagged', async function () {
+        it('getSourceFromOutput: an undecodable prevout keeps its content tag', async function () {
             const decoder = decodeFaultDecoder()
-            await assert.rejects(() => decoder.getSourceFromOutput('aa'.repeat(32), 0), untagged)
+            await assert.rejects(() => decoder.getSourceFromOutput('aa'.repeat(32), 0), deterministicContentError)
             assert.strictEqual(decoder.rpcErrors, 0, 'a decode fault is not an RPC error')
         })
 
-        it('getSourceFromOutput: an undecodable commit funder throws untagged', async function () {
+        it('getSourceFromOutput: an undecodable commit funder keeps its content tag', async function () {
             // Reach the P2SH walk-back: the first decode answers a P2SH data-carrier
             // output, the second (the commit's own funder) is the one that cannot parse.
             const p2shScript = Buffer.alloc(23)
@@ -68,31 +71,31 @@ describe(OUTER_TITLE, function () {
                             ins: [{ hash: Buffer.alloc(32, 2), index: 0 }]
                         }
                     }
-                    throw new Error('RangeError: value out of range')
+                    throw new XChainBlockDecoder.TransactionParseError('value out of range')
                 }
             }
 
-            await assert.rejects(() => decoder.getSourceFromOutput('aa'.repeat(32), 0), untagged)
+            await assert.rejects(() => decoder.getSourceFromOutput('aa'.repeat(32), 0), deterministicContentError)
             assert.strictEqual(decodes, 2, 'the walk-back hop must have been reached')
             assert.strictEqual(decoder.rpcErrors, 0)
         })
 
-        it('getEnvelopeSourceFromCommit: an undecodable commit funder throws untagged', async function () {
+        it('getEnvelopeSourceFromCommit: an undecodable commit funder keeps its content tag', async function () {
             const decoder = decodeFaultDecoder()
             const commitTransaction = { ins: [{ hash: Buffer.alloc(32, 1), index: 0 }] }
-            await assert.rejects(() => decoder.getEnvelopeSourceFromCommit(commitTransaction), untagged)
+            await assert.rejects(() => decoder.getEnvelopeSourceFromCommit(commitTransaction), deterministicContentError)
             assert.strictEqual(decoder.rpcErrors, 0)
         })
 
-        it('fetchEnvelopeCommitTransaction: an undecodable commit throws untagged', async function () {
+        it('fetchEnvelopeCommitTransaction: an undecodable commit keeps its content tag', async function () {
             const decoder = decodeFaultDecoder()
-            await assert.rejects(() => decoder.fetchEnvelopeCommitTransaction('bb'.repeat(32)), untagged)
+            await assert.rejects(() => decoder.fetchEnvelopeCommitTransaction('bb'.repeat(32)), deterministicContentError)
             assert.strictEqual(decoder.rpcErrors, 0)
         })
 
-        it('findFundingFeeOutputs: an undecodable funding tx throws untagged', async function () {
+        it('findFundingFeeOutputs: an undecodable funding tx keeps its content tag', async function () {
             const decoder = decodeFaultDecoder('bcrt1qfeedest000000000000000000000000000000')
-            await assert.rejects(() => decoder.findFundingFeeOutputs('cc'.repeat(32)), untagged)
+            await assert.rejects(() => decoder.findFundingFeeOutputs('cc'.repeat(32)), deterministicContentError)
             assert.strictEqual(decoder.rpcErrors, 0)
         })
     })
@@ -105,7 +108,7 @@ describe(OUTER_TITLE, function () {
         it('the block loop quarantines an undecodable prevout instead of retrying forever', async function () {
             const { decoder, calls } = buildDecoder({ transactions: [fakeTx('cafe04')] })
             decoder.xchainBlockDecoder.transactionFromHex = () => {
-                throw new Error('RangeError: value out of range')
+                throw new XChainBlockDecoder.TransactionParseError('value out of range')
             }
             decoder.connector.getRawTransaction = async () => BAD_HEX
 
@@ -123,7 +126,8 @@ describe(OUTER_TITLE, function () {
 
             await decoder.start()
 
-            assert.strictEqual(attempts, 4, 'TX_PARSE_MAX_RETRIES block retries, then quarantine')
+            assert.strictEqual(attempts, 1, 'a deterministic wire failure is quarantined on its first attempt')
+            assert.strictEqual(calls.endTransaction, 0, 'a deterministic wire failure does not roll back the block')
             assert.strictEqual(calls.insertEvent.length, 1, 'the poison tx must be quarantined once')
             assert.strictEqual(calls.insertEvent[0].code, 'PARSE_ERROR')
         })
