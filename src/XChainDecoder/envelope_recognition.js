@@ -27,7 +27,7 @@ const { ENVELOPE_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
 // mixed carrier. Separate from the gate above, which is already armed on mainnet.
 const { ENVELOPE_CARRIER_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
 const { carrierKeyBindingActive, envelopeKeyBindsFunder } = require('./source_resolution/carrier_key_binding.js')
-const { deterministicParseFailure } = require('./parse_failure.js')
+const { deterministicParseFailure } = require('./transaction_ingest/parse_failure.js')
 
 function envelopeScriptFromWitness(witness){
     // An envelope needs at least a script and a control block, so a stack

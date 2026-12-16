@@ -23,7 +23,7 @@ const { captureCommands, collapseDispenserRegistrations } = require('../protocol
 const { logger, TX_PARSE_MAX_RETRIES } = require('./constants.js')
 const { dispenserCommandPrefixFor, collectDispenserCreates, registerDispenser, dispenserEditExtension, extendEditedDispenser } = require('./dispenser_registration.js')
 const { quarantineKey, countAttempt, noteLadderStep, clearQuarantineState, noteQuarantine } = require('./transaction_ingest/quarantine.js')
-const { isDeterministicParseFailure } = require('./parse_failure.js')
+const { isDeterministicParseFailure } = require('./transaction_ingest/parse_failure.js')
 
 async function skipQuarantinedTransaction(loop, retryKey, block, nextBlockHeight, nextTransaction, txIndex){
     let quarantinedHash = null
