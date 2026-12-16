@@ -25,7 +25,7 @@ const { format: formatLogLine } = require('node:util')
 const { logger, COINBASE_PREV_TXID } = require('./constants.js')
 const { P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION } = require('../protocol/constants/activation.js')
 const { carrierKeyBindingActive, spentCarrier, carrierBindsFunder } = require('./source_resolution/carrier_key_binding.js')
-const { deterministicParseFailure } = require('./parse_failure.js')
+const { deterministicParseFailure } = require('./transaction_ingest/parse_failure.js')
 
 function* fetchPrevoutTransaction(txId, outputIndex){
     // A prevout lookup that FAILS is not a prevout that does not exist. Swallowing
