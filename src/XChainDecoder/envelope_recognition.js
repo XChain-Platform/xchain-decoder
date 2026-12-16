@@ -27,6 +27,7 @@ const { ENVELOPE_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
 // mixed carrier. Separate from the gate above, which is already armed on mainnet.
 const { ENVELOPE_CARRIER_RECOGNITION_ACTIVATION } = require('../protocol/constants.js')
 const { carrierKeyBindingActive, envelopeKeyBindsFunder } = require('./source_resolution/carrier_key_binding.js')
+const { deterministicParseFailure } = require('./parse_failure.js')
 
 function envelopeScriptFromWitness(witness){
     // An envelope needs at least a script and a control block, so a stack
@@ -192,10 +193,9 @@ module.exports = {
         if (!commitTransaction.ins || commitTransaction.ins.length === 0) return null
         const prevTxHash = util.uint8ArrayToHex(Buffer.from(commitTransaction.ins[0].hash).reverse())
         const prevOutputIndex = commitTransaction.ins[0].index
-        // A coinbase commit has no funder; same untagged quarantine route as
-        // getSourceFromOutput, never an all-zero txid lookup.
+        // A coinbase commit has no funder; quarantine it without retrying the block.
         if (prevTxHash === COINBASE_PREV_TXID){
-            throw new Error(`getEnvelopeSourceFromCommit: envelope commit is a coinbase; no funding output to walk back to`)
+            throw deterministicParseFailure(`getEnvelopeSourceFromCommit: envelope commit is a coinbase; no funding output to walk back to`)
         }
         let prevRawTransaction
         try {
