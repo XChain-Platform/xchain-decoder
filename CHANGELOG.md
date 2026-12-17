@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.5] - 2026-12-17
+
+### Fixed
+
+- A transaction that can never parse is quarantined on its first failure instead of after repeated block retries.
+
 ## [1.0.4] - 2026-12-15
 
 ### Changed
