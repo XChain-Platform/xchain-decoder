@@ -258,6 +258,41 @@ describe('XChainDecoder parse-loop quarantine with several poison txs', function
     })
 })
 
+describe('XChainDecoder deterministic parse quarantine', function () {
+    this.timeout(0)
+
+    it('quarantines a block of tagged deterministic failures in one pass', async function () {
+        const transactions = Array.from({ length: 100 }, (_, position) => fakeTx(`poison${position}`))
+        const { decoder, calls } = buildDecoder({ transactions })
+        const parseCallsById = {}
+        decoder.parseTransaction = async (tx) => {
+            const id = tx.getId()
+            parseCallsById[id] = (parseCallsById[id] || 0) + 1
+            throw Object.assign(new Error(`deterministic ${id}`), { deterministicParseFailure: true })
+        }
+
+        const { logger } = require('../../src/XChainDecoder/constants.js')
+        const originalLoggerError = logger.error
+        logger.error = () => {}
+        try {
+            await decoder.start()
+        } finally {
+            logger.error = originalLoggerError
+        }
+
+        assert.strictEqual(calls.endTransaction, 0, 'tagged failures must not roll the block back')
+        assert.strictEqual(calls.commitTransaction, 1, 'the block must commit in one pass')
+        assert.deepStrictEqual(Object.values(parseCallsById), Array(100).fill(1), 'each tx is parsed once')
+        assert.strictEqual(calls.insertEvent.length, 100, 'every failure keeps its PARSE_ERROR output')
+        assert.deepStrictEqual(
+            calls.insertEvent.map(({ code, data }) => [code, data.tx_position, data.tx_hash, data.error]),
+            transactions.map((tx, position) => ['PARSE_ERROR', position, tx.getId(), `deterministic ${tx.getId()}`])
+        )
+        assert.strictEqual(decoder.parseErrors, 100)
+        assert.strictEqual(decoder.quarantinedTxs, 100)
+    })
+})
+
 describe('XChainDecoder parse-loop quarantine replays side effects', function () {
     this.timeout(0)
 

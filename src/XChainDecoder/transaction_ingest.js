@@ -23,6 +23,7 @@ const { captureCommands, collapseDispenserRegistrations } = require('../protocol
 const { logger, TX_PARSE_MAX_RETRIES } = require('./constants.js')
 const { dispenserCommandPrefixFor, collectDispenserCreates, registerDispenser, dispenserEditExtension, extendEditedDispenser } = require('./dispenser_registration.js')
 const { quarantineKey, countAttempt, noteLadderStep, clearQuarantineState, noteQuarantine } = require('./transaction_ingest/quarantine.js')
+const { isDeterministicParseFailure } = require('./transaction_ingest/parse_failure.js')
 
 async function skipQuarantinedTransaction(loop, retryKey, block, nextBlockHeight, nextTransaction, txIndex){
     let quarantinedHash = null
@@ -79,9 +80,10 @@ async function handleParseFailure(loop, e, block, nextBlockHeight, nextTransacti
     if (loop.parseQuarantine && loop.parseQuarantine.has(retryKey))
         return await insertParseErrorEvent(this.db, block, nextBlockHeight, txIndex, nextTransactionHash, String((e && e.message) || e))
 
-    const attempt = countAttempt(loop.txParseRetryCounts, retryKey)
-    noteLadderStep(this, attempt)
-    if (attempt <= TX_PARSE_MAX_RETRIES){
+    const deterministic = isDeterministicParseFailure(e)
+    const attempt = deterministic ? null : countAttempt(loop.txParseRetryCounts, retryKey)
+    if (!deterministic) noteLadderStep(this, attempt)
+    if (!deterministic && attempt <= TX_PARSE_MAX_RETRIES){
         // Could be transient (DB hiccup inside parseTransaction):
         // roll the block back and re-parse it from scratch.
         logger.error(formatLogLine(`parseTransaction failed in block ${nextBlockHeight} (tx position ${txIndex}, attempt ${attempt}/${TX_PARSE_MAX_RETRIES}), retrying block:`, e))
@@ -94,7 +96,8 @@ async function handleParseFailure(loop, e, block, nextBlockHeight, nextTransacti
     // one undecodable tx cannot wedge the pipeline at this height forever.
     this.parseErrors++
     const errorText = String((e && e.message) || e)
-    logger.error(formatLogLine(`Quarantining undecodable tx in block ${nextBlockHeight} (tx position ${txIndex}, hash ${nextTransactionHash}) after ${TX_PARSE_MAX_RETRIES} block retries:`, e))
+    const retryDescription = deterministic ? 'after its first deterministic failure' : `after ${TX_PARSE_MAX_RETRIES} block retries`
+    logger.error(formatLogLine(`Quarantining undecodable tx in block ${nextBlockHeight} (tx position ${txIndex}, hash ${nextTransactionHash}) ${retryDescription}:`, e))
     if (await insertParseErrorEvent(this.db, block, nextBlockHeight, txIndex, nextTransactionHash, errorText) === 'rollback') return 'rollback'
     noteQuarantine(this, nextBlockHeight, nextTransactionHash)
     if (!loop.parseQuarantine) loop.parseQuarantine = new Set()

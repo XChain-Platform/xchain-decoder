@@ -10,8 +10,8 @@
 
 // A source walk-back that reaches a coinbase has no funding output to fetch: the
 // coinbase input's prevout is the all-zero txid, which no node returns. The throw
-// must carry no rpcLookupFailure tag, so the block loop's retry-then-quarantine
-// ladder handles it instead of retrying the height forever on every instance.
+// carries a deterministic parse tag so the block loop quarantines it immediately
+// instead of retrying the block or the height on every instance.
 
 const assert = require('assert')
 const sinon = require('sinon')
@@ -49,9 +49,10 @@ const P2WSH_SCRIPT = Buffer.from('0020' + 'bb'.repeat(32), 'hex')
 const coinbaseTx = coinbaseWithOutputs([P2SH_SCRIPT, P2WSH_SCRIPT])
 const coinbaseHex = coinbaseTx.toHex()
 
-function assertUntaggedAndNoZeroLookup(decoder, err) {
+function assertTaggedAndNoZeroLookup(decoder, err) {
     assert.ok(err instanceof Error)
     assert.notStrictEqual(err.rpcLookupFailure, true, 'a coinbase walk-back is content, not an RPC fault')
+    assert.strictEqual(err.deterministicParseFailure, true, 'coinbase content must carry the deterministic parse tag')
     assert.ok(!decoder.connector.getRawTransaction.calledWith(ZERO_TXID), 'the all-zero txid must never be fetched')
     return true
 }
@@ -61,27 +62,27 @@ describe('XChainDecoder source walk-back that reaches a coinbase', () => {
         sinon.restore()
     })
 
-    it('a P2SH carrier output paid by a coinbase throws untagged without fetching the zero txid', async () => {
+    it('a P2SH carrier output paid by a coinbase throws tagged without fetching the zero txid', async () => {
         const decoder = createDecoder()
         await assert.rejects(
             () => decoder.getSourceFromOutput(coinbaseTx.getId(), 0, null, 200),
-            (err) => assertUntaggedAndNoZeroLookup(decoder, err)
+            (err) => assertTaggedAndNoZeroLookup(decoder, err)
         )
     })
 
-    it('a P2WSH carrier output paid by a coinbase throws untagged without fetching the zero txid', async () => {
+    it('a P2WSH carrier output paid by a coinbase throws tagged without fetching the zero txid', async () => {
         const decoder = createDecoder()
         await assert.rejects(
             () => decoder.getSourceFromOutput(coinbaseTx.getId(), 1, null, 200),
-            (err) => assertUntaggedAndNoZeroLookup(decoder, err)
+            (err) => assertTaggedAndNoZeroLookup(decoder, err)
         )
     })
 
-    it('an envelope whose commit is a coinbase throws untagged without fetching the zero txid', async () => {
+    it('an envelope whose commit is a coinbase throws tagged without fetching the zero txid', async () => {
         const decoder = createDecoder()
         await assert.rejects(
             () => decoder.getEnvelopeSourceFromCommit(coinbaseTx),
-            (err) => assertUntaggedAndNoZeroLookup(decoder, err)
+            (err) => assertTaggedAndNoZeroLookup(decoder, err)
         )
     })
 

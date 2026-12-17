@@ -631,12 +631,6 @@
       "Database.migrationMode() @regression reads mode=manual from the header tag",
       "Database.migrationMode() @regression reads the tag past a multi-line comment banner (banner does not push it out of view)"
     ],
-    "1fe5ca74d7732601": [
-      "XChainDecoder source walk-back that reaches a coinbase a P2SH carrier output paid by a coinbase throws untagged without fetching the zero txid",
-      "XChainDecoder source walk-back that reaches a coinbase a P2WSH carrier output paid by a coinbase throws untagged without fetching the zero txid",
-      "XChainDecoder source walk-back that reaches a coinbase a real funding lookup failure is still tagged for the block retry",
-      "XChainDecoder source walk-back that reaches a coinbase an envelope whose commit is a coinbase throws untagged without fetching the zero txid"
-    ],
     "20974148f49f2ca5": [
       "chunk marker input extraction walks the P2SH input lane once while preserving repeated-marker bytes",
       "chunk marker input extraction walks the P2WSH input lane once while preserving repeated-marker bytes"
@@ -1141,6 +1135,15 @@
       "E2E: Multi-Block Processing sequential block processing C1.1: should process 10 sequential blocks with distinct ACTIONs",
       "E2E: Multi-Block Processing sequential block processing C1.2: blocks table should have no gaps across sequential blocks",
       "E2E: Multi-Block Processing sequential block processing C1.3: getDecoderBlockData returns correct data per block"
+    ],
+    "3d989112e8bf2247": [
+      "XChainDecoder deterministic parse quarantine quarantines a block of tagged deterministic failures in one pass",
+      "XChainDecoder parse-loop quarantine quarantines a poison transaction after exhausting block retries",
+      "XChainDecoder parse-loop quarantine replays side effects commits the pubkey a quarantined tx writes before it throws, even after a later rollback",
+      "XChainDecoder parse-loop quarantine retries the whole block when parseTransaction throws transiently (no quarantine)",
+      "XChainDecoder parse-loop quarantine skips just the failing tx during a mempool update instead of aborting the cycle",
+      "XChainDecoder parse-loop quarantine survives a blockFromHex throw and retries the block instead of dying",
+      "XChainDecoder parse-loop quarantine with several poison txs counts each quarantined position once and re-parses it on later rollbacks"
     ],
     "3e1e7599837cbf70": [
       "ACTION manifest conformance: decoder wireDecoded set @regression ACTION_ALIASES exactly equals the manifest aliases map",
@@ -2000,14 +2003,6 @@
       "db/query_helpers resolveQueryTimeout keeps an explicit 0 (no timeout)",
       "db/query_helpers resolveQueryTimeout parses a positive value"
     ],
-    "6feb29bc635481aa": [
-      "XChainDecoder parse-loop quarantine quarantines a poison transaction after exhausting block retries",
-      "XChainDecoder parse-loop quarantine replays side effects commits the pubkey a quarantined tx writes before it throws, even after a later rollback",
-      "XChainDecoder parse-loop quarantine retries the whole block when parseTransaction throws transiently (no quarantine)",
-      "XChainDecoder parse-loop quarantine skips just the failing tx during a mempool update instead of aborting the cycle",
-      "XChainDecoder parse-loop quarantine survives a blockFromHex throw and retries the block instead of dying",
-      "XChainDecoder parse-loop quarantine with several poison txs counts each quarantined position once and re-parses it on later rollbacks"
-    ],
     "7021d0775728fec9": [
       "Boundary: AES-128-CTR Deobfuscation (D-1 through D-7) [REGRESSION P0] R-DEC-001 D-3: should decrypt data that produces exactly XCHN with no payload",
       "Boundary: AES-128-CTR Deobfuscation (D-1 through D-7) [REGRESSION P0] R-DEC-004 D-1: should handle empty buffer without crash",
@@ -2294,14 +2289,6 @@
       "Fuzz: Full Pipeline mutated block hex through pipeline should handle 1000 mutated block hex strings",
       "Fuzz: Full Pipeline parseRawTransaction with bit-flipped real txs should handle 1000 bit-flipped real transactions"
     ],
-    "85b2c4212474b7ca": [
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged fetchEnvelopeCommitTransaction: an undecodable commit throws untagged",
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged findFundingFeeOutputs: an undecodable funding tx throws untagged",
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged getEnvelopeSourceFromCommit: an undecodable commit funder throws untagged",
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged getSourceFromOutput: an undecodable commit funder throws untagged",
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged getSourceFromOutput: an undecodable prevout throws untagged",
-      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults escape untagged the block loop quarantines an undecodable prevout instead of retrying forever"
-    ],
     "86ef365e34f8bfd3": [
       "dispenser cancellation grace: decoder capture outlasts the indexer fill window a cancel accepted in the block that soft-expires the dispenser keeps capturing while the indexer settles fills past expiration + grace",
       "dispenser cancellation grace: decoder capture outlasts the indexer fill window a cancel accepted in the block that soft-expires the dispenser stops capturing once the indexer has closed the boundary-cancelled dispenser",
@@ -2536,6 +2523,12 @@
     ],
     "95b9a69144b6d40d": [
       "migration operator hints [REGRESSION P1] points every source hint at the existing migration entrypoint"
+    ],
+    "961797ffb4c75ee7": [
+      "XChainDecoder source walk-back that reaches a coinbase a P2SH carrier output paid by a coinbase throws tagged without fetching the zero txid",
+      "XChainDecoder source walk-back that reaches a coinbase a P2WSH carrier output paid by a coinbase throws tagged without fetching the zero txid",
+      "XChainDecoder source walk-back that reaches a coinbase a real funding lookup failure is still tagged for the block retry",
+      "XChainDecoder source walk-back that reaches a coinbase an envelope whose commit is a coinbase throws tagged without fetching the zero txid"
     ],
     "96d16870983b15c4": [
       "AuxPoW strip parity with xchain-utxo-tracker @regression cross-repo byte identity [REGRESSION P1] assertWholeBlock is byte-identical in both repos",
@@ -2875,6 +2868,14 @@
       "BlockchainConnector constructor should construct the URL from host and port",
       "BlockchainConnector constructor should store rpc credentials",
       "BlockchainConnector getBlockHash rethrows an HTTP-200 JSON-RPC error carrying rpcCode/rpcMessage"
+    ],
+    "a82b65aeefab122d": [
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag fetchEnvelopeCommitTransaction: an undecodable commit keeps its content tag",
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag findFundingFeeOutputs: an undecodable funding tx keeps its content tag",
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag getEnvelopeSourceFromCommit: an undecodable commit funder keeps its content tag",
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag getSourceFromOutput: an undecodable commit funder keeps its content tag",
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag getSourceFromOutput: an undecodable prevout keeps its content tag",
+      "XChainDecoder RPC-lookup + rollback-signal hardening wire-decode faults retain their deterministic tag the block loop quarantines an undecodable prevout instead of retrying forever"
     ],
     "a87567a9516739f2": [
       "BATCH dispenser registration a top-level DISPENSER is untouched on both sides of the gate defaults an omitted EXPIRATION from the block time on both sides",
@@ -4073,7 +4074,7 @@
   "scripts": {
     "test": {
       "fileCount": 285,
-      "titleCount": 2515,
+      "titleCount": 2516,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4266,7 +4267,7 @@
         "test/unit/node_url_failover.test.js": "df1a7438428d2073",
         "test/unit/observability_log_shipper_rework.test.js": "052b5820aeec09d8",
         "test/unit/oracle_fee_output_activation_conformance.test.js": "eb049ebf43c69706",
-        "test/unit/parse_loop_quarantine.test.js": "6feb29bc635481aa",
+        "test/unit/parse_loop_quarantine.test.js": "3d989112e8bf2247",
         "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "d7b38219dac9f2c5",
         "test/unit/parse_loop_quarantine_restart.test.js": "9bc574d40b343422",
         "test/unit/parse_transaction.test.js": "34eae4de07524b3b",
@@ -4275,7 +4276,7 @@
         "test/unit/parse_transaction.test/03_is_future_segwit_script.test.js": "aaf7aa8a7e0a3dd3",
         "test/unit/parse_transaction.test/04_get_source_from_output.test.js": "e593e0d867a3ce4f",
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
-        "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "1fe5ca74d7732601",
+        "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "961797ffb4c75ee7",
         "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
@@ -4311,7 +4312,7 @@
         "test/unit/rpc_body_parser_errors.test.js": "450e5a710c803903",
         "test/unit/rpc_lookup_failure.test.js": "20a02f889b2e9582",
         "test/unit/rpc_lookup_failure.test/01_block_loop_rollback_signal_handling.test.js": "8f6c7971e72c3673",
-        "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "85b2c4212474b7ca",
+        "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "a82b65aeefab122d",
         "test/unit/rpc_lookup_failure.test/03_start_refuses_a_dogecoin_decoder_with_an_inactive_bigint_reader.test.js": "4488beb4be8efd3a",
         "test/unit/rpc_retry_exhaustion_identity.test.js": "3f8698af9d3d592f",
         "test/unit/security/configuration/dependency_advisories.test.js": "88d02f3eb79e7a61",
@@ -4662,7 +4663,7 @@
     },
     "test:unit": {
       "fileCount": 285,
-      "titleCount": 2515,
+      "titleCount": 2516,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4855,7 +4856,7 @@
         "test/unit/node_url_failover.test.js": "df1a7438428d2073",
         "test/unit/observability_log_shipper_rework.test.js": "052b5820aeec09d8",
         "test/unit/oracle_fee_output_activation_conformance.test.js": "eb049ebf43c69706",
-        "test/unit/parse_loop_quarantine.test.js": "6feb29bc635481aa",
+        "test/unit/parse_loop_quarantine.test.js": "3d989112e8bf2247",
         "test/unit/parse_loop_quarantine.test/01_retry_state_per_tx_position.test.js": "d7b38219dac9f2c5",
         "test/unit/parse_loop_quarantine_restart.test.js": "9bc574d40b343422",
         "test/unit/parse_transaction.test.js": "34eae4de07524b3b",
@@ -4864,7 +4865,7 @@
         "test/unit/parse_transaction.test/03_is_future_segwit_script.test.js": "aaf7aa8a7e0a3dd3",
         "test/unit/parse_transaction.test/04_get_source_from_output.test.js": "e593e0d867a3ce4f",
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
-        "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "1fe5ca74d7732601",
+        "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "961797ffb4c75ee7",
         "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
@@ -4900,7 +4901,7 @@
         "test/unit/rpc_body_parser_errors.test.js": "450e5a710c803903",
         "test/unit/rpc_lookup_failure.test.js": "20a02f889b2e9582",
         "test/unit/rpc_lookup_failure.test/01_block_loop_rollback_signal_handling.test.js": "8f6c7971e72c3673",
-        "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "85b2c4212474b7ca",
+        "test/unit/rpc_lookup_failure.test/02_wire_decode_faults_escape_untagged.test.js": "a82b65aeefab122d",
         "test/unit/rpc_lookup_failure.test/03_start_refuses_a_dogecoin_decoder_with_an_inactive_bigint_reader.test.js": "4488beb4be8efd3a",
         "test/unit/rpc_retry_exhaustion_identity.test.js": "3f8698af9d3d592f",
         "test/unit/security/configuration/dependency_advisories.test.js": "88d02f3eb79e7a61",
