@@ -47,22 +47,9 @@ async function refreshMempoolSnapshot(state, db, now, ttl, reportReadFailure){
 function createMempoolMethods(decoder, reportReadFailure){
     const state = { cache: null, failedAt: 0, refresh: null };
     return {
-        // Current mempool snapshot for remote explorers. mempool_transactions is
-        // deliberately excluded from xchain-sync replication (node-local,
-        // non-deterministic observation), so an explorer serving from synced
-        // replicas has no DB path to pending actions; this method is that path.
-        // Returns the node's TOTAL mempool tx count (XChain or not, from the
-        // last updateMempool poll; -1 until one has run), the count of
-        // XChain-carrying rows, and a bounded row window (same 500-row cap and
-        // tx_hash ordering as the explorer's colocated-DB read). Rows are
-        // PRE-VALIDATION: the indexer can still reject them at confirmation.
-        //
-        // TTL-cached (default 1s, GETMEMPOOL_CACHE_MS) because this method, unlike
-        // its trivial siblings above, reads the DB: without the cache an
-        // unauthenticated request burst would amplify into pooled-connection
-        // contention against the block loop (the same hazard the batch guard
-        // below exists for). The full 500-row window is cached once and sliced
-        // per-request, so differing limits share one read.
+        // Serve the node-local pending snapshot to remote explorers.
+        // Return node and XChain counts plus a bounded pre-validation window.
+        // Cache the full window so request bursts share one database read.
         async getmempool(params) {
             const ttl = parseInt(config.GETMEMPOOL_CACHE_MS, 10) || 1000;
             const now = Date.now();

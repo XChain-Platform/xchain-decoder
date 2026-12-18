@@ -17,33 +17,8 @@ const Database = require('../../src/db.js')
 const { createMempoolMethods } = require('../../src/api')
 const { MEMPOOL_BATCH_SIZE, positiveInterval } = require('../../src/XChainDecoder/constants.js')
 
-function buildFastPoll(nodeTxids){
-    const decoder = new XChainDecoder(
-        'bitcoin-regtest', 'h', '0', 'db', 'u', 'p', 'h', '0', 'u', 'p', false, null
-    )
-    const node = { txids: nodeTxids.slice() }
-    const stored = new Set()
-    const failInsertFor = new Set()
-    const calls = {
-        reconciles: 0,
-        inserts: [],
-        deletes: [],
-        fetches: [],
-        openDispenserReads: 0,
-    }
-
-    decoder.sleep = async () => {}
-    decoder.connector = {
-        getRawMempool: async () => node.txids.slice(),
-        getRawTransactions: async (txids) => {
-            calls.fetches.push(txids.slice())
-            return txids.slice()
-        },
-    }
-    decoder.xchainBlockDecoder = {
-        transactionFromHex: (txid) => ({ ins: [], getId: () => txid }),
-    }
-    decoder.mempoolDb = {
+function buildMempoolDb(calls, stored, failInsertFor){
+    return {
         getAllOpenDispenserAddresses: async () => {
             calls.openDispenserReads++
             return new Set()
@@ -73,19 +48,49 @@ function buildFastPoll(nodeTxids){
             return true
         },
     }
+}
 
-    function resetCalls(){
-        calls.reconciles = 0
-        calls.inserts.length = 0
-        calls.deletes.length = 0
-        calls.fetches.length = 0
-        calls.openDispenserReads = 0
+function resetFastPollCalls(calls){
+    calls.reconciles = 0
+    calls.inserts.length = 0
+    calls.deletes.length = 0
+    calls.fetches.length = 0
+    calls.openDispenserReads = 0
+}
+
+function buildFastPoll(nodeTxids){
+    const decoder = new XChainDecoder(
+        'bitcoin-regtest', 'h', '0', 'db', 'u', 'p', 'h', '0', 'u', 'p', false, null
+    )
+    const node = { txids: nodeTxids.slice() }
+    const stored = new Set()
+    const failInsertFor = new Set()
+    const calls = {
+        reconciles: 0,
+        inserts: [],
+        deletes: [],
+        fetches: [],
+        openDispenserReads: 0,
     }
 
+    decoder.sleep = async () => {}
+    decoder.connector = {
+        getRawMempool: async () => node.txids.slice(),
+        getRawTransactions: async (txids) => {
+            calls.fetches.push(txids.slice())
+            return txids.slice()
+        },
+    }
+    decoder.xchainBlockDecoder = {
+        transactionFromHex: (txid) => ({ ins: [], getId: () => txid }),
+    }
+    decoder.mempoolDb = buildMempoolDb(calls, stored, failInsertFor)
+
+    const resetCalls = () => resetFastPollCalls(calls)
     return { decoder, node, stored, failInsertFor, calls, resetCalls }
 }
 
-describe('incremental mempool polling', function () {
+describe('incremental mempool arrival polling', function () {
     this.timeout(0)
 
     it('inserts a new txid within one fast tick', async () => {
@@ -115,6 +120,10 @@ describe('incremental mempool polling', function () {
         assert.strictEqual(built.calls.openDispenserReads, 0)
         assert.strictEqual(built.calls.reconciles, 0)
     })
+})
+
+describe('incremental mempool snapshot scaling', function () {
+    this.timeout(0)
 
     it('does no database work for an unchanged 110,000-id snapshot', async () => {
         const ids = Array.from({ length: 110000 }, (_, i) => i.toString(16).padStart(64, '0'))
@@ -146,6 +155,10 @@ describe('incremental mempool polling', function () {
         assert.strictEqual(built.calls.inserts.length, ids.length)
         assert.strictEqual(built.stored.size, ids.length)
     })
+})
+
+describe('incremental mempool serialization and departures', function () {
+    this.timeout(0)
 
     it('shares one in-flight cycle across concurrent tick and reconcile attempts', async () => {
         const built = buildFastPoll([])
@@ -180,6 +193,10 @@ describe('incremental mempool polling', function () {
         assert.ok(!built.stored.has('drop'))
         assert.deepStrictEqual(built.calls.inserts, [])
     })
+})
+
+describe('incremental mempool retry polling', function () {
+    this.timeout(0)
 
     it('retries a failed arrival on the next fast tick', async () => {
         const built = buildFastPoll(['old'])
@@ -221,6 +238,10 @@ describe('incremental mempool polling', function () {
         assert.ok(!built.decoder.mempoolTxids.has('drop'))
         assert.ok(!built.stored.has('drop'))
     })
+})
+
+describe('incremental mempool reconciliation', function () {
+    this.timeout(0)
 
     it('uses the reconciler to repair database drift missed by fast snapshots', async () => {
         const built = buildFastPoll(['old'])
@@ -272,6 +293,10 @@ describe('incremental mempool polling', function () {
             clock.restore()
         }
     })
+})
+
+describe('incremental mempool polling guards', function () {
+    this.timeout(0)
 
     it('keeps the existing guard and skips a malformed getrawmempool answer', async () => {
         const built = buildFastPoll([])

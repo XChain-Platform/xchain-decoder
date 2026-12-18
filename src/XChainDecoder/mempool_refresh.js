@@ -300,7 +300,6 @@ function* refreshMempoolRows(rawMempool, nodeMempoolCount, mempoolStartTime, rec
             deletedTransactionsCount = yield this.mempoolDb.deleteMempoolTransactions(delta.departures)
         }
     }
-
     const newArrivalsCount = arrivals.length
     let storedTxids = new Set()
     if (newArrivalsCount > 0) {
@@ -312,17 +311,39 @@ function* refreshMempoolRows(rawMempool, nodeMempoolCount, mempoolStartTime, rec
         validTransactionsCount = stored.validTransactionsCount
         storedTxids = stored.storedTxids
     }
-
     let mempoolEndTime = Date.now()
     let timeString = this.millisecondsToTimeString(mempoolEndTime - mempoolStartTime)
-
     // nodeMempoolCount, not arrivals.length: the latter is only this pass's delta.
     logger.info("Mempool updated! " + (reconcile ? "Reconciled." : "Fast poll.")
         + " Transactions (" + nodeMempoolCount + " in mempool, " + newArrivalsCount + " new, " + validTransactionsCount + " valid, " + deletedTransactionsCount + " less) [" + timeString + "]")
-
     // Failed arrivals stay absent from the process snapshot and retry on the next
     // fast tick. Successfully stored arrivals and pre-existing txids advance normally.
     return new Set(arrivals.filter((hash) => !storedTxids.has(hash)))
+}
+
+async function driveMempoolRows(rawMempool, nodeMempoolCount, mempoolStartTime, reconcile){
+    // Drive generator steps so each node and database promise suspends once.
+    // Keep skipped transactions free of additional suspensions.
+
+    // Resume each yielded value before another caller can enter this stretch.
+    // Keep the outer busy guard held across the entire driver call.
+
+    // Throw rejected waits back into the generator for its local recovery.
+    // Return its retry set only after the generator reaches completion.
+    const steps = refreshMempoolRows.call(
+        this, rawMempool, nodeMempoolCount, mempoolStartTime, reconcile)
+    let next = steps.next()
+    while (!next.done){
+        let settled
+        try {
+            settled = await next.value
+        } catch (err) {
+            next = steps.throw(err)
+            continue
+        }
+        next = steps.next(settled)
+    }
+    return next.value
 }
 
 module.exports = {
@@ -339,14 +360,12 @@ module.exports = {
             try {
                 let rawMempoolUnordered = await this.connector.getRawMempool()
                 rawMempool = dedupNodeMempool(rawMempoolUnordered)
-
                 // A halt can park while the RPC is in flight. Do not begin database
                 // work from that stale reply after the park has taken effect.
                 if (this.reorgHaltParked) {
                     this.mempoolBusy = false
                     return
                 }
-
                 // Snapshot the node's total mempool size for the API's getmempool
                 // method (deduped count, matching what this cycle actually processes).
                 nodeMempoolCount = rawMempool.length
@@ -354,7 +373,6 @@ module.exports = {
                 this.nodeMempoolUpdatedAt = Date.now()
                 reconcile = this.mempoolTxids == null
                     || mempoolStartTime - this.mempoolLastReconcileAt >= MEMPOOL_RECONCILE_INTERVAL_MS
-
             } catch (error) {
                 logger.error(formatLogLine("There were problems getting the mempool, trying again later.", error))
                 this.mempoolBusy = false
@@ -362,25 +380,8 @@ module.exports = {
             }
 
             try {
-                // The row steps are generators that yield each node and database
-                // promise to this loop, so a cycle suspends only where it waits on
-                // a value, once per wait, and a tx it skips costs no suspension at
-                // all. An async step awaited here would add a suspension after each
-                // of its waits and on every skipped tx, and a concurrent caller
-                // could then run between steps that belong to one stretch.
-                const steps = refreshMempoolRows.call(this, rawMempool, nodeMempoolCount, mempoolStartTime, reconcile)
-                let next = steps.next()
-                while (!next.done){
-                    let settled
-                    try {
-                        settled = await next.value
-                    } catch (err) {
-                        next = steps.throw(err)
-                        continue
-                    }
-                    next = steps.next(settled)
-                }
-                const retryTxids = next.value
+                const retryTxids = await driveMempoolRows.call(
+                    this, rawMempool, nodeMempoolCount, mempoolStartTime, reconcile)
                 this.mempoolTxids = new Set(rawMempool.filter((hash) => !retryTxids.has(hash)))
                 // Anchor cadence at pass start. Completion time can fall after the next
                 // interval boundary and otherwise turn two 60-second settings into a
