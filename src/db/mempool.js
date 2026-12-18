@@ -40,35 +40,62 @@ function confirmedGuard(db){
 function isRecentlyConfirmed(db, hash, now){
     const guard = db._recentlyConfirmedTxHashes
     if (!guard || hash == null) return false
-    const expiresAt = guard.get(hash)
-    if (expiresAt == null) return false
+    const entry = guard.get(hash)
+    if (entry == null) return false
+    const expiresAt = (typeof entry === 'number') ? entry : entry.expiresAt
     if (expiresAt > now) return true
     guard.delete(hash)
     return false
 }
 
-function rememberConfirmed(db, hashes, now){
+function rememberConfirmed(db, hashes, now, blockHeight){
     const guard = confirmedGuard(db)
     for (const hash of hashes) {
         // Re-insert so Map order stays oldest-first for the eviction below.
         guard.delete(hash)
-        guard.set(hash, now + CONFIRMED_GUARD_TTL_MS)
+        guard.set(hash, { expiresAt: now + CONFIRMED_GUARD_TTL_MS, blockHeight })
     }
-    for (const [hash, expiresAt] of guard) {
+    for (const [hash, entry] of guard) {
+        const expiresAt = (typeof entry === 'number') ? entry : entry.expiresAt
         if (guard.size <= CONFIRMED_GUARD_MAX && expiresAt > now) break
         guard.delete(hash)
     }
 }
 
 module.exports = {
+    // Delete only hashes that departed between two fast node snapshots. The slow
+    // anti-join remains authoritative and repairs any missed fast-poll transition.
+    async deleteMempoolTransactions(txHashes) {
+        const hashes = Array.from(new Set((txHashes || []).filter((h) => typeof h === 'string' && h.length > 0)))
+        if (hashes.length === 0) return 0
+
+        let connection = null
+        let ownLease = false
+        let deleted = 0
+        try {
+            connection = await this.getConnection()
+            ownLease = (this.transactionConnection == null)
+            for (let i = 0; i < hashes.length; i += PRUNE_CHUNK) {
+                const chunk = hashes.slice(i, i + PRUNE_CHUNK)
+                const placeholders = chunk.map(() => '?').join(',')
+                const result = await connection.query(
+                    'DELETE FROM mempool_transactions WHERE tx_hash IN (' + placeholders + ')', chunk)
+                deleted += Number((result && result.affectedRows) || 0)
+            }
+            return deleted
+        } finally {
+            if (connection && ownLease) await connection.release()
+        }
+    },
+
     // Drop the rows of txs a just-committed block confirmed, so a tx never reads as
     // pending and confirmed at once while the 60 s mempool poll catches up. Best
     // effort and never throws: block ingest calls this after its commit, and a
     // failure only leaves the rows for the next poll's reconcile to remove.
-    async deleteConfirmedMempoolTransactions(txHashes) {
+    async deleteConfirmedMempoolTransactions(txHashes, blockHeight) {
         const hashes = Array.from(new Set((txHashes || []).filter((h) => typeof h === 'string' && h.length > 0)))
         if (hashes.length === 0) return 0
-        rememberConfirmed(this, hashes, Date.now())
+        rememberConfirmed(this, hashes, Date.now(), blockHeight)
 
         let connection = null
         let ownLease = false
@@ -92,6 +119,23 @@ module.exports = {
                 try { await connection.release() } catch (_) { /* lease already gone */ }
             }
         }
+    },
+
+    // Release only guards created by blocks that the decoder rolled back. Keeping
+    // guards from still-confirmed blocks preserves protection against a lagging RPC
+    // endpoint while returned transactions can enter the pending table immediately.
+    releaseConfirmedMempoolTransactionsAbove(blockHeight) {
+        if (!Number.isSafeInteger(blockHeight)) return 0
+        const guard = confirmedGuard(this)
+        let released = 0
+        for (const [hash, entry] of guard) {
+            if (entry && typeof entry === 'object' && Number.isSafeInteger(entry.blockHeight)
+                && entry.blockHeight > blockHeight) {
+                guard.delete(hash)
+                released++
+            }
+        }
+        return released
     },
 
     async insertMempoolTransaction(tx) {

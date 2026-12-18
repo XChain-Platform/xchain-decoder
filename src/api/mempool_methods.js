@@ -57,15 +57,14 @@ function createMempoolMethods(decoder, reportReadFailure){
         // tx_hash ordering as the explorer's colocated-DB read). Rows are
         // PRE-VALIDATION: the indexer can still reject them at confirmation.
         //
-        // TTL-cached (default 5s, GETMEMPOOL_CACHE_MS) because this method, unlike
+        // TTL-cached (default 1s, GETMEMPOOL_CACHE_MS) because this method, unlike
         // its trivial siblings above, reads the DB: without the cache an
         // unauthenticated request burst would amplify into pooled-connection
         // contention against the block loop (the same hazard the batch guard
         // below exists for). The full 500-row window is cached once and sliced
-        // per-request, so differing limits share one read. A poll-cycle-stale
-        // snapshot is fine: updateMempool itself only rewrites every 60s.
+        // per-request, so differing limits share one read.
         async getmempool(params) {
-            const ttl = parseInt(config.GETMEMPOOL_CACHE_MS, 10) || 5000;
+            const ttl = parseInt(config.GETMEMPOOL_CACHE_MS, 10) || 1000;
             const now = Date.now();
             const db  = decoder.mempoolDb || decoder.db;
             let stale = false;

@@ -172,6 +172,19 @@ describe('mempool rows of block-confirmed txs are pruned at block ingest', funct
         const res = await mempoolDb.insertMempoolTransaction({ hash: TX_A, source: 'src', destination: 'dst', amount: 0, fee: 0, data: 'SEND|0|TICK|7|dst|memo' })
         assert.ok(res, 'the poll treats the refusal as already stored, not as a DB failure')
         assert.deepStrictEqual((await mempoolDb.getMempoolTransactions(500)).map((r) => r.tx_hash), [])
+        // Rolling this block back releases only its confirmation guards, so a tx
+        // returned by the node can enter the pending table immediately.
+        await mempoolDb.deleteConfirmedMempoolTransactions([TX_B], HEIGHT - 1)
+        assert.strictEqual(mempoolDb.releaseConfirmedMempoolTransactionsAbove(HEIGHT - 1), 1)
+        assert.strictEqual(await mempoolDb.insertMempoolTransaction({
+            hash: TX_A, source: 'src', destination: 'dst', amount: 0, fee: 0,
+            data: 'SEND|0|TICK|7|dst|memo'
+        }), true)
+        assert.deepStrictEqual((await mempoolDb.getMempoolTransactions(500)).map((r) => r.tx_hash), [TX_A])
+        assert.strictEqual(await mempoolDb.insertMempoolTransaction({
+            hash: TX_B, source: 'src', destination: 'dst', amount: 0, fee: 0,
+            data: 'SEND|0|TICK|1|dst|memo'
+        }), mempoolDb.DUPLICATED_TRANSACTION, 'a still-confirmed block keeps its race guard')
         // An unrelated tx still inserts normally.
         assert.strictEqual(await mempoolDb.insertMempoolTransaction({ hash: TX_C, source: 's', destination: 'd', amount: 0, fee: 0, data: 'SEND|x' }), true)
     })

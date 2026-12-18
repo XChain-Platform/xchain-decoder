@@ -24,7 +24,7 @@ const {
     isDispenserCancelGraceParentFloorActive,
 } = require('../protocol/dispenser_cancel_grace')
 const protocolTime = require('../protocol/protocol_time')
-const { logger, MEMPOOL_BATCH_SIZE } = require('./constants.js')
+const { logger, MEMPOOL_BATCH_SIZE, MEMPOOL_RECONCILE_INTERVAL_MS } = require('./constants.js')
 
 function dedupNodeMempool(rawMempoolUnordered){
     // getrawmempool answers with an array of txids; rpcResult only guarantees the
@@ -39,17 +39,9 @@ function dedupNodeMempool(rawMempoolUnordered){
         throw new Error('getrawmempool did not return an array')
     }
 
-    // Dedup + single O(n log n) sort. The old per-txid binary-insert
-    // (bs + splice) was O(n^2) in mempool size every poll cycle, a CPU
-    // hazard under a mempool flood. What the consumer needs is the DEDUP:
-    // db.js deleteAndCompareTxsNotInList seeds this array into a temp
-    // table and filters it through a Set, so a repeated txid would be
-    // fetched and inserted twice. The descending sort is deterministic
-    // poll-order only (it preserves the order the old bs comparator
-    // produced, which keeps logs and fixtures comparable); nothing in the
-    // DB layer searches this array, so no ordering is load-bearing.
+    // Dedup in linear time. Sorting 110,000 txids every five seconds adds no value:
+    // both the in-memory diff and the SQL reconciler use set membership.
     return Array.from(new Set(rawMempoolUnordered))
-        .sort((a, b) => b.localeCompare(a))
 }
 
 function decodeMempoolTransaction(nextTxHex, nextTxHexIndex){
@@ -159,7 +151,7 @@ function admitMempoolAction(parseResult, nextTransactionHash){
 }
 
 function* storeBlankMempoolTransaction(nextTransactionHash){
-    if (!(yield this.mempoolDb.insertMempoolTransaction({
+    const stored = yield this.mempoolDb.insertMempoolTransaction({
         hash: nextTransactionHash,
         source: null,
         destination: null,
@@ -167,9 +159,11 @@ function* storeBlankMempoolTransaction(nextTransactionHash){
         fee: 0,
         data: "",
         raw_data: null
-    }))) {
+    })
+    if (!stored) {
         yield this.sleep(3000)
     }
+    return !!stored
 }
 
 // The row is keyed on the txid the node listed, and the parsed tx must hash to it.
@@ -179,14 +173,14 @@ function* storeBlankMempoolTransaction(nextTransactionHash){
 function* storeMempoolTransaction(nodeTxid, nextTxHex, nextTxHexIndex, openDispenserAddresses){
     let nextTx = decodeMempoolTransaction.call(this, nextTxHex, nextTxHexIndex)
     if (nextTx == null) {
-        return false
+        return { stored: false, valid: false }
     }
 
     const computedTxid = nextTx.getId()
     if (computedTxid !== nodeTxid) {
         this.parseErrors++
         logger.error(`Mempool: tx ${nodeTxid} parses to txid ${computedTxid}, skipping`)
-        return false
+        return { stored: false, valid: false }
     }
     let nextTransactionHash = nodeTxid
 
@@ -195,11 +189,11 @@ function* storeMempoolTransaction(nodeTxid, nextTxHex, nextTxHexIndex, openDispe
         parseResult = yield* parseMempoolTransaction.call(this, nextTx, nextTransactionHash, openDispenserAddresses)
     }
     if (parseResult === undefined) {
-        return false
+        return { stored: false, valid: false }
     }
     if (parseResult === null) {
-        yield* storeBlankMempoolTransaction.call(this, nextTransactionHash)
-        return false
+        const stored = yield* storeBlankMempoolTransaction.call(this, nextTransactionHash)
+        return { stored, valid: false }
     }
 
     // Same admission gates as the confirmed-block path (admitMempoolAction):
@@ -229,14 +223,17 @@ function* storeMempoolTransaction(nodeTxid, nextTxHex, nextTxHexIndex, openDispe
 
     }))) {
         yield this.sleep(3000)
-        return false
+        return { stored: false, valid: false }
     } else {
-        return !blanked && !stored.unattributed && (parseResult["data"] != null) && (parseResult["data"].length > 0)
+        const valid = !blanked && !stored.unattributed
+            && (parseResult["data"] != null) && (parseResult["data"].length > 0)
+        return { stored: true, valid }
     }
 }
 
 function* storeMempoolBatches(rawMempool, openDispenserAddresses){
     let validTransactionsCount = 0
+    const storedTxids = new Set()
     let i = 0
     while (i < rawMempool.length) {
         let nextRawMempoolChunk = rawMempool.slice(i, i + MEMPOOL_BATCH_SIZE)
@@ -262,45 +259,75 @@ function* storeMempoolBatches(rawMempool, openDispenserAddresses){
 
             // getRawTransactions answers in request order, so the index names the node txid.
             const nodeTxid = nextRawMempoolChunk[nextTxHexIndex]
-            if (yield* storeMempoolTransaction.call(this, nodeTxid, nextTxHex, nextTxHexIndex, openDispenserAddresses)) {
+            const outcome = yield* storeMempoolTransaction.call(
+                this, nodeTxid, nextTxHex, nextTxHexIndex, openDispenserAddresses)
+            if (outcome.stored) storedTxids.add(nodeTxid)
+            if (outcome.valid) {
                 validTransactionsCount = validTransactionsCount + 1
             }
         }
 
         i = i + MEMPOOL_BATCH_SIZE
     }
-    return validTransactionsCount
+    return { validTransactionsCount, storedTxids }
 }
 
-function* refreshMempoolRows(rawMempool, nodeMempoolCount, mempoolStartTime){
+function fastMempoolDelta(previousTxids, rawMempool){
+    const currentTxids = new Set(rawMempool)
+    return {
+        arrivals: rawMempool.filter((hash) => !previousTxids.has(hash)),
+        departures: Array.from(previousTxids).filter((hash) => !currentTxids.has(hash)),
+    }
+}
+
+function* refreshMempoolRows(rawMempool, nodeMempoolCount, mempoolStartTime, reconcile){
     let validTransactionsCount = 0
+    let arrivals = rawMempool.slice()
+    let deletedTransactionsCount = 0
+    let openDispenserAddresses = null
 
-    // One load per cycle, shared by every tx the cycle parses.
-    const openDispenserAddresses = yield* loadMempoolOpenDispenserAddresses.call(this)
+    // Keep the database-sized anti-join on the slow cadence. Fast polls compare two
+    // process-local sets and write only the hashes whose membership changed.
+    if (reconcile) {
+        // Preserve the reconciler's existing read order and classification snapshot.
+        openDispenserAddresses = yield* loadMempoolOpenDispenserAddresses.call(this)
+        const deletedInfo = yield this.mempoolDb.deleteAndCompareTxsNotInList(arrivals)
+        deletedTransactionsCount = deletedInfo.transactionsDeleted
+    } else {
+        const delta = fastMempoolDelta(this.mempoolTxids, rawMempool)
+        arrivals = delta.arrivals
+        if (delta.departures.length > 0) {
+            deletedTransactionsCount = yield this.mempoolDb.deleteMempoolTransactions(delta.departures)
+        }
+    }
 
-    // All mempool DB work runs on this.mempoolDb, never this.db, so it stays outside the
-    // block loop's open transaction. Deletes txs no longer in the node mempool and
-    // drops txs already stored, leaving rawMempool holding only the new arrivals.
-    let deletedInfo = yield this.mempoolDb.deleteAndCompareTxsNotInList(rawMempool)
-
-    let deletedTransactionsCount = deletedInfo.transactionsDeleted
-    // Read the length before the batch loop, while it still means "new arrivals":
-    // the call above truncated rawMempool down to the txids this node has not stored.
-    let newArrivalsCount = rawMempool.length
-
-    validTransactionsCount = yield* storeMempoolBatches.call(this, rawMempool, openDispenserAddresses)
+    const newArrivalsCount = arrivals.length
+    let storedTxids = new Set()
+    if (newArrivalsCount > 0) {
+        // Load once for the changed txs only; an unchanged fast poll touches no DB rows.
+        if (openDispenserAddresses == null) {
+            openDispenserAddresses = yield* loadMempoolOpenDispenserAddresses.call(this)
+        }
+        const stored = yield* storeMempoolBatches.call(this, arrivals, openDispenserAddresses)
+        validTransactionsCount = stored.validTransactionsCount
+        storedTxids = stored.storedTxids
+    }
 
     let mempoolEndTime = Date.now()
     let timeString = this.millisecondsToTimeString(mempoolEndTime - mempoolStartTime)
 
-    // nodeMempoolCount, not rawMempool.length: the db diff empties and refills
-    // rawMempool in place, so by here its length is the new-arrival count.
-    logger.info("Mempool updated!"
+    // nodeMempoolCount, not arrivals.length: the latter is only this pass's delta.
+    logger.info("Mempool updated! " + (reconcile ? "Reconciled." : "Fast poll.")
         + " Transactions (" + nodeMempoolCount + " in mempool, " + newArrivalsCount + " new, " + validTransactionsCount + " valid, " + deletedTransactionsCount + " less) [" + timeString + "]")
+
+    // Failed arrivals stay absent from the process snapshot and retry on the next
+    // fast tick. Successfully stored arrivals and pre-existing txids advance normally.
+    return new Set(arrivals.filter((hash) => !storedTxids.has(hash)))
 }
 
 module.exports = {
     async updateMempool(){
+        if (this.reorgHaltParked) return
         if (!this.mempoolBusy) {
             let mempoolStartTime = Date.now()
             this.mempoolBusy = true
@@ -308,15 +335,25 @@ module.exports = {
             // Mempool size as the node reported it, held separately because
             // deleteAndCompareTxsNotInList below empties and refills rawMempool in place.
             let nodeMempoolCount = 0
+            let reconcile = false
             try {
                 let rawMempoolUnordered = await this.connector.getRawMempool()
                 rawMempool = dedupNodeMempool(rawMempoolUnordered)
+
+                // A halt can park while the RPC is in flight. Do not begin database
+                // work from that stale reply after the park has taken effect.
+                if (this.reorgHaltParked) {
+                    this.mempoolBusy = false
+                    return
+                }
 
                 // Snapshot the node's total mempool size for the API's getmempool
                 // method (deduped count, matching what this cycle actually processes).
                 nodeMempoolCount = rawMempool.length
                 this.nodeMempoolTxCount = nodeMempoolCount
                 this.nodeMempoolUpdatedAt = Date.now()
+                reconcile = this.mempoolTxids == null
+                    || mempoolStartTime - this.mempoolLastReconcileAt >= MEMPOOL_RECONCILE_INTERVAL_MS
 
             } catch (error) {
                 logger.error(formatLogLine("There were problems getting the mempool, trying again later.", error))
@@ -331,7 +368,7 @@ module.exports = {
                 // all. An async step awaited here would add a suspension after each
                 // of its waits and on every skipped tx, and a concurrent caller
                 // could then run between steps that belong to one stretch.
-                const steps = refreshMempoolRows.call(this, rawMempool, nodeMempoolCount, mempoolStartTime)
+                const steps = refreshMempoolRows.call(this, rawMempool, nodeMempoolCount, mempoolStartTime, reconcile)
                 let next = steps.next()
                 while (!next.done){
                     let settled
@@ -343,6 +380,12 @@ module.exports = {
                     }
                     next = steps.next(settled)
                 }
+                const retryTxids = next.value
+                this.mempoolTxids = new Set(rawMempool.filter((hash) => !retryTxids.has(hash)))
+                // Anchor cadence at pass start. Completion time can fall after the next
+                // interval boundary and otherwise turn two 60-second settings into a
+                // full reconciliation every 120 seconds.
+                if (reconcile) this.mempoolLastReconcileAt = mempoolStartTime
             } finally {
                 // Always clear the busy flag, even if a DB or parse operation above threw.
                 // Otherwise a single transient failure would leave mempool tracking frozen

@@ -182,6 +182,10 @@ function initializeDecoderProgress(decoder) {
     decoder._nodeHeightStaleLogged = false
     decoder.mempoolInterval = null
     decoder.mempoolBusy = false
+    // The fast poll diffs the node's latest txids against this process-local
+    // snapshot. Null forces a full database reconciliation on the first pass.
+    decoder.mempoolTxids = null
+    decoder.mempoolLastReconcileAt = 0
     // Node-mempool observation snapshot from the last updateMempool cycle:
     // the coin node's TOTAL mempool tx count (getrawmempool length, XChain or
     // not) and when it was taken. -1/null until the first successful poll.

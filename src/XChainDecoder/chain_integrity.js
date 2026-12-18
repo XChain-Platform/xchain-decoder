@@ -192,6 +192,11 @@ module.exports = {
         this.reorgHaltParkedAt = new Date().toISOString()
         this.reorgHaltParkedHeight = (typeof blockHeight === 'number' && blockHeight >= 0) ? blockHeight : null
         this.reorgHaltParkUnread = unread
+        if (this.mempoolInterval != null){
+            logger.info("Mempool updates stopped!")
+            clearInterval(this.mempoolInterval)
+            this.mempoolInterval = null
+        }
         const height = describeParkHeight(blockHeight, this.startBlockIndex)
         if (unread){
             this.logError('PARKED at block height ' + height + ' before parsing: the REORG_HALT marker could not be '
