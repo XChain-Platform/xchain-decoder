@@ -13,10 +13,14 @@
 // reaching the parser as an undecodable block or building a block from a bad header.
 
 const assert = require('assert')
+const crypto = require('crypto')
 const BlockchainConnector = require('../../src/chain/blockchain_connector')
 const XChainDecoder = require('../../src/XChainDecoder')
 
 const HEADER_HEX = '04016200' + '11'.repeat(76)
+// The hash that header answers to; the connector refuses a header for any other hash.
+const HEADER_HASH = crypto.createHash('sha256').update(crypto.createHash('sha256')
+    .update(Buffer.from(HEADER_HEX, 'hex')).digest()).digest().reverse().toString('hex')
 const TXID = 'aa'.repeat(32)
 
 function makeConnector(overrides) {
@@ -67,7 +71,7 @@ describe('getBlockReassembled header shape', function () {
             getBlockVerbose: async () => ({ tx: [TXID] }),
             getRawTransactions: async () => ['0100'],
         })
-        assert.strictEqual(await connector.getBlockReassembled('hash'), HEADER_HEX + '01' + '0100')
+        assert.strictEqual(await connector.getBlockReassembled(HEADER_HASH), HEADER_HEX + '01' + '0100')
     })
 })
 

@@ -50,10 +50,10 @@ function* fetchPrevoutTransaction(txId, outputIndex){
     // Decode OUTSIDE the tagged try. getRawTransaction either yields a whole
     // JSON-decoded hex string or fails, so a wire-decode throw here is deterministic
     // CONTENT, identical on every instance, not a transport fault. Tagging it
-    // rpcLookupFailure routed it to the block loop's UNBOUNDED height retry and wedged
-    // the decoder at that height forever; untagged it reaches the retry-then-quarantine
-    // ladder (TX_PARSE_MAX_RETRIES), which is parity-safe exactly because the fault is
-    // deterministic. start() refuses to run a Dogecoin decoder whose BigInt-safe
+    // rpcLookupFailure would send it to the block loop's UNBOUNDED height retry and
+    // wedge the decoder at that height; its ERR_TRANSACTION_PARSE code quarantines the
+    // transaction on its first failure instead, which is parity-safe exactly because
+    // the fault is deterministic. start() refuses to run a Dogecoin decoder whose BigInt-safe
     // bufferutils reader is inactive for the same reason: that is the one decode fault
     // that would differ between instances.
     // MUST parse through transactionFromHex (reads the LTC MWEB serialization), not

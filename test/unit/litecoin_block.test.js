@@ -147,7 +147,9 @@ describe('XChainBlockDecoder litecoin blockFromBuffer', () => {
 
     it('should strip MWEB (0x08) flag from the last transaction', () => {
         const header = buildHeader()
-        const tx1 = buildMinimalTxBuf({ version: 1 })
+        // A stripped HogEx hashes like a plain tx of the same version, and a block
+        // never repeats a txid, so the first tx carries a different version.
+        const tx1 = buildMinimalTxBuf({ version: 2 })
         // Last tx: v1 + 0x00 (marker) + 0x08 (HogEx) + ... → should have flag stripped
         const tx2 = buildMinimalTxBuf({ version: 1, markerFlag: 0x08 })
         const blockBuf = buildBlockBuf(header, [tx1, tx2])

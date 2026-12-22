@@ -358,6 +358,15 @@ const CARRIER_WALKBACK_KEY_BINDING_ACTIVATION = {
     DOGE: { mainnet: 0, testnet: 68153400, regtest: 0 },
 };
 
+// Restricts P2SH/P2WSH chunks to encoder-shaped carrier reveals and rejects an
+// opcode in the data slot. It changes persisted actions, so public networks stay
+// unarmed while regtest exercises the new rule from genesis.
+const CARRIER_CHUNK_TEMPLATE_ACTIVATION = {
+    BTC:  { mainnet: null, testnet: null, regtest: 0 },
+    LTC:  { mainnet: null, testnet: null, regtest: 0 },
+    DOGE: { mainnet: null, testnet: null, regtest: 0 },
+};
+
 module.exports = {
     STAKE_WEIGHTED_QUORUM_ACTIVATION,
     EQUIV_HEADER_ACTIVATION,
@@ -381,4 +390,5 @@ module.exports = {
     ENVELOPE_CARRIER_RECOGNITION_ACTIVATION,
     P2WSH_WALKBACK_SEGWIT_GATE_ACTIVATION,
     CARRIER_WALKBACK_KEY_BINDING_ACTIVATION,
+    CARRIER_CHUNK_TEMPLATE_ACTIVATION,
 };

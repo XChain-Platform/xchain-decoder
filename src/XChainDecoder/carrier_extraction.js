@@ -22,6 +22,7 @@ const bitcoin = require('bitcoinjs-lib')
 const { format: formatLogLine } = require('node:util')
 const { logger, MAGIC_WORD, MAGIC_WORD_BUFFER, P2SH_BUFFER, P2WSH_BUFFER, FUNDING_VOUT_BASE } = require('./constants.js')
 const { compiledPushSize } = require('./payload_helpers.js')
+const { carrierChunkTemplateActive, readTemplateChunks } = require('./carrier_extraction/chunk_template.js')
 
 function decompileScript(script){
     const chunks = bitcoin.script.decompile(script)
@@ -69,7 +70,8 @@ function captureOutputAddress(nextOutput, txOutputIndex, nextTxId, openDispenser
     return false
 }
 
-function readP2shChunks(transaction, nextTxId, nextDataBuffer){
+function readP2shChunks(transaction, nextTxId, nextDataBuffer, blockHeight){
+    if (carrierChunkTemplateActive(this, blockHeight)) return readTemplateChunks(this, 'P2SH', transaction, nextTxId, nextDataBuffer)
     const pieces = nextDataBuffer.length > 0 ? [nextDataBuffer] : []
     for (let txInputIndex=0;txInputIndex < transaction.ins.length;txInputIndex++){
         let nextInput = transaction.ins[txInputIndex]
@@ -95,7 +97,8 @@ function readP2shChunks(transaction, nextTxId, nextDataBuffer){
     return Buffer.concat(pieces)
 }
 
-function readP2wshChunks(transaction, nextTxId, nextDataBuffer){
+function readP2wshChunks(transaction, nextTxId, nextDataBuffer, blockHeight){
+    if (carrierChunkTemplateActive(this, blockHeight)) return readTemplateChunks(this, 'P2WSH', transaction, nextTxId, nextDataBuffer)
     const pieces = nextDataBuffer.length > 0 ? [nextDataBuffer] : []
     for (let txInputIndex=0;txInputIndex < transaction.ins.length;txInputIndex++){
         let nextInput = transaction.ins[txInputIndex]
@@ -128,7 +131,7 @@ function readP2wshChunks(transaction, nextTxId, nextDataBuffer){
 }
 
 function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInputTxId, carrier){
-    let { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache } = carrier
+    let { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache, blockHeight } = carrier
     let dataWithoutObfuscation = yield this.removeObfuscation(decompiledScript[1], firstInputTxId)
 
     if (dataWithoutObfuscation != null){
@@ -143,7 +146,7 @@ function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInpu
             if (dataWithoutObfuscation.subarray(MAGIC_WORD.length).equals(P2SH_BUFFER)){
                 p2shFundingTxId = firstInputTxId // commit tx carrying any native-coin fee output
                 if (!chunkCache.p2sh)
-                    chunkCache.p2sh = readP2shChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                    chunkCache.p2sh = readP2shChunks.call(this, transaction, nextTxId, nextDataBuffer, blockHeight)
                 nextDataBuffer = chunkCache.p2sh
 
             // P2WSH chunk carrier: same shape as P2SH, chunks in the witness.
@@ -171,7 +174,7 @@ function* readOpReturnCarrier(transaction, decompiledScript, nextTxId, firstInpu
                 // transaction carries no witness stack, so every input already failed
                 // the shape check below and nextDataBuffer already stayed empty.
                 if (!chunkCache.p2wsh)
-                    chunkCache.p2wsh = readP2wshChunks.call(this, transaction, nextTxId, nextDataBuffer)
+                    chunkCache.p2wsh = readP2wshChunks.call(this, transaction, nextTxId, nextDataBuffer, blockHeight)
                 nextDataBuffer = chunkCache.p2wsh
             } else {
                 nextDataBuffer = Buffer.concat([nextDataBuffer,dataWithoutObfuscation.subarray(MAGIC_WORD.length)])
@@ -216,7 +219,7 @@ function* readMultisignCarrier(decompiledScript, firstInputTxId, carrier){
 }
 
 function* scanOutputs(transaction, openDispenserAddresses, nextTxId, firstInputTxId, dispenseOutputs, paymentOutputs, scan){
-    let { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized } = scan
+    let { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized, blockHeight } = scan
     const dataPieces = dataBuffer.length > 0 ? [dataBuffer] : []
     const chunkCache = Object.create(null)
     for (let txOutputIndex=0;txOutputIndex < transaction.outs.length;txOutputIndex++){
@@ -240,7 +243,7 @@ function* scanOutputs(transaction, openDispenserAddresses, nextTxId, firstInputT
                 (decompiledScript.length == 2)
                 && (decompiledScript[0] == bitcoin.opcodes.OP_RETURN)
             ){
-                ;({ nextDataBuffer, otherCarrierRecognized, p2shFundingTxId } = yield* readOpReturnCarrier.call(this, transaction, decompiledScript, nextTxId, firstInputTxId, { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache }))
+                ;({ nextDataBuffer, otherCarrierRecognized, p2shFundingTxId } = yield* readOpReturnCarrier.call(this, transaction, decompiledScript, nextTxId, firstInputTxId, { nextDataBuffer, otherCarrierRecognized, p2shFundingTxId, chunkCache, blockHeight }))
             } else
             // MULTISIGN carrier
             if (

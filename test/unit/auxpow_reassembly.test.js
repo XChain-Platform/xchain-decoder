@@ -32,14 +32,18 @@ const TX_HEX =
     '01' + '0100000000000000' + '00' +
     '00000000'
 const TXID = 'a'.repeat(64)
+// A second transaction, apart from TX_HEX by its lock time: no block may repeat one.
+const TX2_HEX = TX_HEX.slice(0, -8) + '01000000'
+const TXID2 = 'b'.repeat(64)
 // 80-byte header (160 hex chars). Reassembly copies it as is; its merkle root is
-// that of a block holding TX_HEX twice, so the two-tx reassembled block decodes
+// that of a block holding TX_HEX then TX2_HEX, so the two-tx reassembled block decodes
 // (the block decoder refuses a root that does not match the transactions).
-const TX_HASH = crypto.createHash('sha256').update(crypto.createHash('sha256')
-    .update(Buffer.from(TX_HEX, 'hex')).digest()).digest()
-const TWO_TX_ROOT = crypto.createHash('sha256').update(crypto.createHash('sha256')
-    .update(Buffer.concat([TX_HASH, TX_HASH])).digest()).digest('hex')
+const sha256d = (bytes) => crypto.createHash('sha256').update(crypto.createHash('sha256')
+    .update(bytes).digest()).digest()
+const TWO_TX_ROOT = sha256d(Buffer.concat([TX_HEX, TX2_HEX].map(hex => sha256d(Buffer.from(hex, 'hex'))))).toString('hex')
 const HEADER_HEX = '04016200' + '11'.repeat(32) + TWO_TX_ROOT + '11'.repeat(12)
+// The hash that header answers to; the connector refuses a header for any other hash.
+const BLOCK_HASH = sha256d(Buffer.from(HEADER_HEX, 'hex')).reverse().toString('hex')
 
 function makeConnector(overrides) {
     const connector = new BlockchainConnector('127.0.0.1', 0, 'user', 'pass')
@@ -79,11 +83,11 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
         it('rebuilds header + tx-count varint + raw txs, parseable as a block', async function () {
             const connector = makeConnector({
                 getBlockHeader: async () => HEADER_HEX,
-                getBlockVerbose: async () => ({ tx: [TXID, TXID] }),
-                getRawTransaction: async () => TX_HEX,
+                getBlockVerbose: async () => ({ tx: [TXID, TXID2] }),
+                getRawTransaction: async (txid) => (txid === TXID ? TX_HEX : TX2_HEX),
             })
-            const hex = await connector.getBlockReassembled('hash')
-            assert.strictEqual(hex, HEADER_HEX + '02' + TX_HEX + TX_HEX)
+            const hex = await connector.getBlockReassembled(BLOCK_HASH)
+            assert.strictEqual(hex, HEADER_HEX + '02' + TX_HEX + TX2_HEX)
             const block = new XChainBlockDecoder('dogecoin-mainnet').blockFromHex(hex)
             assert.strictEqual(block.transactions.length, 2)
         })
@@ -94,7 +98,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
                 getBlockVerbose: async () => ({ tx: [TXID] }),
                 getRawTransaction: async () => TX_HEX,
             })
-            assert.strictEqual(await connector.getBlockReassembled('hash'), HEADER_HEX + '01' + TX_HEX)
+            assert.strictEqual(await connector.getBlockReassembled(BLOCK_HASH), HEADER_HEX + '01' + TX_HEX)
         })
 
         it('fetches txs through the bounded batch helper, not serially', async function () {
@@ -105,7 +109,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
                 getRawTransactions: async (txids) => { batchCalls.push(txids); return txids.map(() => TX_HEX) },
                 getRawTransaction: async () => { throw new Error('serial per-tx path must not be used') },
             })
-            const hex = await connector.getBlockReassembled('hash')
+            const hex = await connector.getBlockReassembled(BLOCK_HASH)
             assert.strictEqual(hex, HEADER_HEX + '03' + TX_HEX + TX_HEX + TX_HEX)
             assert.strictEqual(batchCalls.length, 1)
             assert.deepStrictEqual(batchCalls[0], [TXID, TXID, TXID])
@@ -117,7 +121,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
                 getBlockVerbose: async () => ({ tx: [TXID] }),
                 getRawTransaction: async () => null,
             })
-            await assert.rejects(() => connector.getBlockReassembled('hash'), /no raw tx for in-block txid/)
+            await assert.rejects(() => connector.getBlockReassembled(BLOCK_HASH), /no raw tx for in-block txid/)
         })
     })
 })
@@ -136,7 +140,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
                 getBlockHeader: async () => { throw transportErr },
             })
             await assert.rejects(
-                () => connector.getBlockReassembled('hash'),
+                () => connector.getBlockReassembled(BLOCK_HASH),
                 (err) => {
                     assert.strictEqual(err.code, 'ECONNRESET', 'error.code must survive the wrap')
                     assert.strictEqual(err.cause, transportErr, 'the original error must travel as cause')
@@ -157,7 +161,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
                 getBlockVerbose: async () => ({ tx: 'not-an-array' }),
             })
             await assert.rejects(
-                () => connector.getBlockReassembled('hash'),
+                () => connector.getBlockReassembled(BLOCK_HASH),
                 (err) => {
                     assert.strictEqual(err.code, undefined, 'no code exists to copy, so none may be set')
                     assert.match(err.cause.message, /verbose getblock returned no tx array/)
@@ -177,7 +181,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
         Object.defineProperty(rpcErr, 'rpcCode', { value: -28, enumerable: false, configurable: true })
         Object.defineProperty(rpcErr, 'rpcMessage', { value: 'Loading block index...', enumerable: false, configurable: true })
         const connector = makeConnector({ getBlockHeader: async () => { throw rpcErr } })
-        await assert.rejects(() => connector.getBlockReassembled('hash'), (err) => {
+        await assert.rejects(() => connector.getBlockReassembled(BLOCK_HASH), (err) => {
             assert.strictEqual(err.rpcCode, -28)
             assert.strictEqual(err.rpcMessage, 'Loading block index...')
             assert.strictEqual(err.propertyIsEnumerable('rpcCode'), false)
@@ -356,7 +360,7 @@ describe('malformed-AuxPoW block reassembly fallback', function () {
             sleep: async () => {},
             rpcPost: async () => { throw Object.assign(new Error('socket hang up'), { code: 'ECONNRESET' }) },
         })
-        await assert.rejects(() => connector.getBlockReassembled('hash'), (err) => {
+        await assert.rejects(() => connector.getBlockReassembled(BLOCK_HASH), (err) => {
             assert.match(err.message, /failed after 10 attempts/)
             assert.strictEqual(err.code, 'ECONNRESET', 'the transport code must reach the wrapper')
             assert.strictEqual(err.auxPowParseFailure, undefined)

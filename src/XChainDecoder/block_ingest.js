@@ -23,6 +23,7 @@ const { format: formatLogLine } = require('node:util')
 const { logger, SYNCED_THRESHOLD } = require('./constants.js')
 const { parkOrRethrow, rederiveAfterRollback, resetAfterRollback } = require('./sync_loop.js')
 const { storeBlock } = require('./block_store.js')
+const XChainBlockDecoder = require('../chain/XChainBlockDecoder.js')
 
 async function fetchNextBlock(nextBlockHeight){
     let nextBlockHash = null
@@ -166,6 +167,10 @@ async function ingestNextBlock(loop){
     let previousBlockHash = null
     try {
         block = this.xchainBlockDecoder.blockFromHex(nextBlockHex)
+        if (!Array.isArray(block.transactions)) {
+            throw new XChainBlockDecoder.TransactionParseError(
+                `Block ${nextBlockHeight} (${nextBlockHash}) has no transaction body`)
+        }
         previousBlockHash = util.uint8ArrayToHex(Buffer.from(block.prevHash).reverse())
     } catch (e){
         return await retryUndecodableBlock.call(this, loop, e, nextBlockHeight, nextBlockHash)

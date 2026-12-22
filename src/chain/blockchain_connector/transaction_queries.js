@@ -14,7 +14,8 @@
 
 const config = require('../../config');
 const { logger } = require('./constants.js')
-const { carryErrorIdentity, envInt, sanitizeRpcError } = require('./rpc_helpers.js')
+const { carryErrorIdentity, envInt, isWholeHex, sanitizeRpcError } = require('./rpc_helpers.js')
+const { assertHeaderMatchesHash } = require('../block_hash.js')
 
 // Return a truthy result only if it is a whole hex string; throw into the retry loop otherwise.
 // (Callers decode outside their tagged try, so a non-hex answer would quarantine as content.)
@@ -203,11 +204,16 @@ module.exports = {
     },
 
     async getBlock(blockhash, hexFormat=true) {
-        return await this.rpcCallWithTimeoutRetry({
+        const block = await this.rpcCallWithTimeoutRetry({
             jsonrpc: '2.0',
             method: 'getblock',
             params: [blockhash, !hexFormat],
             id: 1,
         }, 'block', { resultLabel: 'Error getting block hex' })
+        // Refuse another block's body here, so it retries as a fetch fault and is never
+        // stored under this hash. An answer that is not whole hex goes back unchanged:
+        // both callers already refuse it with an error naming its shape.
+        if (hexFormat && isWholeHex(block)) assertHeaderMatchesHash(this, 'getblock', blockhash, block)
+        return block
     },
 }

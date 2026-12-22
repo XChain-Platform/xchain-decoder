@@ -49,38 +49,6 @@
       "observability log shipper credential scrub rework scrubs adversarial 64 KiB strings in linear time on the message and field paths",
       "observability log shipper credential scrub rework scrubs credential text carried in string fields"
     ],
-    "05b8d0b9317eedcf": [
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] AuxPoW section with nothing after it: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] AuxPoW section with nothing after it: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count lowered by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count lowered by one: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count raised by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count raised by one: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] coinbase branch count raised by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] coinbase branch count raised by one: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] eight zero bytes after the AuxPoW section: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] eight zero bytes after the AuxPoW section: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] one zero byte after the AuxPoW section: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] one zero byte after the AuxPoW section: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] parent header dropped: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] parent header dropped: the strip throws instead of returning a block",
-      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] the legacy long-header path refuses a cut that leaves trailing bytes",
-      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] decodes the stripped block to the real txids",
-      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] strips to the pure block when getblockheader carries the AuxPoW bytes",
-      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] strips to the pure block when getblockheader returns the 80-byte header",
-      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] the fixture header hashes to the real block hash",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses a merkle root that does not match the transactions",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses a tx count of zero with transactions trailing",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses bytes after the last transaction",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses a merkle root that does not match the transactions",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses a tx count of zero with transactions trailing",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses bytes after the last transaction",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: refuses a merkle root that does not match the transactions",
-      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: refuses a tx count of zero with transactions trailing"
-    ],
     "05c22e4bac27a7bd": [
       "fresh decoder database records its migrations before creating tables leaves the ledger exactly as it was across a second boot",
       "fresh decoder database records its migrations before creating tables matches the schema a full migration run produces on an unseeded build",
@@ -1664,6 +1632,40 @@
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate reads only OWN properties, so a prototype name is not a table hit",
       "BATCH sub-command ACTION-name gate and alias expansion sub-command ACTION names are alias-expanded above the gate rewrites the NAME and returns every later byte verbatim"
     ],
+    "5bea842fe3236bac": [
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] AuxPoW section with nothing after it: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] AuxPoW section with nothing after it: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count lowered by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count lowered by one: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count raised by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] chain branch count raised by one: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] coinbase branch count raised by one: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] coinbase branch count raised by one: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] eight zero bytes after the AuxPoW section: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] eight zero bytes after the AuxPoW section: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] one zero byte after the AuxPoW section: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] one zero byte after the AuxPoW section: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] parent header dropped: getBlockWithoutAuxPow rejects tagged auxPowParseFailure",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] parent header dropped: the strip throws instead of returning a block",
+      "AuxPoW stripped-block integrity @regression a malformed AuxPoW section is refused, never a block [REGRESSION P1] the legacy long-header path refuses a cut that leaves trailing bytes",
+      "AuxPoW stripped-block integrity @regression a merkle-mutated duplicate tail [REGRESSION P1] the AuxPoW strip rejects the repeated txid despite the unchanged merkle root",
+      "AuxPoW stripped-block integrity @regression a merkle-mutated duplicate tail [REGRESSION P1] the plain decoder rejects the repeated txid despite the unchanged merkle root",
+      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] decodes the stripped block to the real txids",
+      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] strips to the pure block when getblockheader carries the AuxPoW bytes",
+      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] strips to the pure block when getblockheader returns the 80-byte header",
+      "AuxPoW stripped-block integrity @regression a real merge-mined block [REGRESSION P1] the fixture header hashes to the real block hash",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses a merkle root that does not match the transactions",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses a tx count of zero with transactions trailing",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] bitcoin-mainnet: refuses bytes after the last transaction",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses a merkle root that does not match the transactions",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses a tx count of zero with transactions trailing",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] dogecoin-mainnet: refuses bytes after the last transaction",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: accepts the real body and keeps the 80-byte header-only parse",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: refuses a merkle root that does not match the transactions",
+      "AuxPoW stripped-block integrity @regression the plain path checks the same three things [REGRESSION P1] litecoin-mainnet: refuses a tx count of zero with transactions trailing"
+    ],
     "5cbc3c828547bbdb": [
       "decoder logger source guard passes every interpolated wire field through logField"
     ],
@@ -2462,6 +2464,9 @@
       "decoder lag_blocks tracks the live node tip while behind still refreshes when caught up or with no info yet",
       "decoder lag_blocks tracks the live node tip while behind the sync loop uses the predicate"
     ],
+    "924343a5c04aeba1": [
+      "header-only block fetch retry retries before opening a database transaction when getblock returns only a header"
+    ],
     "9256abaf91bbe0da": [
       "Database.destructiveAutoStatement() prefix forms @regression catches ALTER IGNORE and CREATE TRIGGER end to end from raw file text",
       "Database.destructiveAutoStatement() prefix forms @regression flags CREATE TRIGGER / EVENT / routine / view and any non-table ALTER",
@@ -2824,6 +2829,14 @@
       "health probes: a failing probe stops being silent names the db_ping probe on /live when the ping throws",
       "health probes: a failing probe stops being silent names the reorg_halt probe on /live, the failure that makes a halted decoder read clean",
       "health probes: a failing probe stops being silent throttles a repeating probe failure to one line per window and counts the rest"
+    ],
+    "a63c68882a4f8117": [
+      "a body that repeats its tail under an unchanged merkle root is refused before a database transaction opens: the last of three transactions",
+      "a body that repeats its tail under an unchanged merkle root is refused before a database transaction opens: the last two of six transactions",
+      "requested block hash integrity accepts a requested hash in either letter case",
+      "requested block hash integrity raises the stall counter on the fifth wrong answer and never stores one",
+      "requested block hash integrity refuses the wrong header on both AuxPoW fetch paths without an escalation tag",
+      "requested block hash integrity returns a fetch retry when the fetched header hashes to another id"
     ],
     "a6813520af038fe3": [
       "Fuzz: parseTransaction H2: multisig with tiny/empty pubkeys should handle multisig with 0-byte pubkeys",
@@ -3487,6 +3500,15 @@
       "XChainDecoder.MAX_ACTION_DATA_LENGTH should be exported as a numeric constant",
       "XChainDecoder.MAX_ACTION_DATA_LENGTH should equal 8192 (protocol canonical value)"
     ],
+    "d5bd2c67ed9db8d4": [
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition mainnet BATCH: the decoder reads every spelling the indexer accepts",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition mainnet top-level: the decoder reads every spelling the indexer accepts",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition regtest BATCH: the decoder reads every spelling the indexer accepts",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition regtest top-level: the decoder reads every spelling the indexer accepts",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition testnet BATCH: the decoder reads every spelling the indexer accepts",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition testnet below the canonical-wire height keeps the historical VERSION reading",
+      "DISPENSER wire spellings: indexer acceptance against decoder recognition testnet top-level: the decoder reads every spelling the indexer accepts"
+    ],
     "d618afbed6c9aef8": [
       "dispenser cancellation grace parent protocol floor anchors a mempool refresh to the latest stored parent protocol time",
       "dispenser cancellation grace parent protocol floor falls back to the block clock when no finite parent clock is available",
@@ -3601,6 +3623,21 @@
       "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/apply_bufferutils_patch.js is byte-identical in both repos",
       "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/bitcoinjs_v7_compat.js is byte-identical in both repos",
       "bufferutils patch twin parity with xchain-utxo-tracker @regression src/chain/bufferutils.js is byte-identical in both repos"
+    ],
+    "db8e7eb16c18efae": [
+      "chunk carrier template activation p2sh: decodes an encoder-shaped reveal the same on both sides of the gate",
+      "chunk carrier template activation p2sh: ignores a non-carrier multisig input when active",
+      "chunk carrier template activation p2sh: preserves legacy chunk scanning when the gate is inactive",
+      "chunk carrier template activation p2sh: rejects an opcode-valued carrier chunk when active",
+      "chunk carrier template activation p2sh: stays on the legacy reader on public networks at any height",
+      "chunk carrier template activation p2sh: switches exactly at the activation height",
+      "chunk carrier template activation p2wsh: decodes an encoder-shaped reveal the same on both sides of the gate",
+      "chunk carrier template activation p2wsh: ignores a non-carrier multisig input when active",
+      "chunk carrier template activation p2wsh: preserves legacy chunk scanning when the gate is inactive",
+      "chunk carrier template activation p2wsh: rejects an opcode-valued carrier chunk when active",
+      "chunk carrier template activation p2wsh: stays on the legacy reader on public networks at any height",
+      "chunk carrier template activation p2wsh: switches exactly at the activation height",
+      "chunk carrier template activation pins the activation map: unarmed on public networks, regtest at genesis"
     ],
     "dbef882bb2e58f54": [
       "Database: the newest REORG_HALT / REORG_HALT_CLEARED row decides a clear newer than the halt reads as not halted, and says when and why it was cleared",
@@ -4090,8 +4127,8 @@
   },
   "scripts": {
     "test": {
-      "fileCount": 286,
-      "titleCount": 2531,
+      "fileCount": 290,
+      "titleCount": 2560,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4132,6 +4169,7 @@
         "test/unit/bet_action_gate.test.js": "5aaa005bd6c99496",
         "test/unit/block_fetch_hex_shape.test.js": "e352c77062e75baf",
         "test/unit/block_prev_hash_byte_order.test.js": "2cc5bf1987da3a39",
+        "test/unit/block_requested_hash_integrity.test.js": "a63c68882a4f8117",
         "test/unit/blockchain_connector.test.js": "a6b2950c08ad3319",
         "test/unit/blockchain_connector.test/01_get_block_without_aux_pow.test.js": "0322acbf5111011a",
         "test/unit/blockchain_connector.test/02_blockchain_connector_get_raw_transactions_bounded_concurrency.test.js": "55b018a2603be435",
@@ -4220,6 +4258,7 @@
         "test/unit/dispenser_lifecycle_mirror.test/01_same_block_expiration_edits.test.js": "89157e53e168dd4d",
         "test/unit/dispenser_lifecycle_mirror.test/02_delegated_dispenser_ownership.test.js": "f56486fd8ec9ad87",
         "test/unit/dispenser_lifecycle_mirror.test/03_dispenser_caps_and_expiration_validation.test.js": "067b7da2703912bf",
+        "test/unit/dispenser_lifecycle_mirror.test/04_wire_spelling_conformance.test.js": "d5bd2c67ed9db8d4",
         "test/unit/dispenser_oracle_fee_output.test.js": "d2c2a99f53b6986c",
         "test/unit/dispenser_oracle_fee_output.test/01_set_membership_capture_over_a_sources_open_mode_b_dispensers.test.js": "7ee2a2792a651f8b",
         "test/unit/dispenser_oracle_fee_output.test/02_activation_gate.test.js": "f068ea30d6afb5a5",
@@ -4234,6 +4273,7 @@
         "test/unit/extract_pubkey_p2sh.test.js": "7699bcdf628d92c3",
         "test/unit/fee_destination.test.js": "0c8454135e113a90",
         "test/unit/getmempool_stale_read.test.js": "ca94041e47df3a01",
+        "test/unit/header_only_block_retry.test.js": "924343a5c04aeba1",
         "test/unit/json_rpc_client.test/01_json_rpc_transport.test.js": "a396f6f337dd04f5",
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
@@ -4296,6 +4336,7 @@
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
         "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "961797ffb4c75ee7",
         "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
+        "test/unit/parse_transaction.test/08_chunk_template_activation.test.js": "db8e7eb16c18efae",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
         "test/unit/protocol_time_caller_order.test.js": "d18469488f659a45",
@@ -4367,7 +4408,7 @@
         "test/unit/verify_reorg_retry.test/03_reorg_entry_paths_log_at_warn.test.js": "aa473d78908111d8",
         "test/unit/verify_reorg_retry.test/04_settle_the_node_tip_before_a_rollback.test.js": "94f602d41143890d",
         "test/unit/verify_tables_skips_nonsql.test.js": "3abae033a7d98a61",
-        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "05b8d0b9317eedcf",
+        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "5bea842fe3236bac",
         "test/unit/wire_parse/mempool_node_txid.test.js": "7f4c66806bfe01d8",
         "test/unit/wire_parse/mweb_transaction_serialization.test.js": "afa2fc981402504f",
         "test/unit/wire_parse/transaction_parse_conformance.test.js": "bc71a27833d1bfb3",
@@ -4566,7 +4607,7 @@
     },
     "test:regression": {
       "fileCount": 25,
-      "titleCount": 140,
+      "titleCount": 142,
       "files": {
         "test/security/action_validation.test.js": "d42bb5a9f837d16a",
         "test/security/connection_handling.test.js": "f9ea8bf6004987f7",
@@ -4590,7 +4631,7 @@
         "test/unit/remove_obfuscation.test.js": "a02c065b82a3bdf9",
         "test/unit/verify_reorg_retry.test/02_xchain_decoder_verify_reorg_does_not_mistake_a_failed_db_read_for_an_exhausted_table.test.js": "eb458618fc930251",
         "test/unit/verify_reorg_retry.test/04_settle_the_node_tip_before_a_rollback.test.js": "94f602d41143890d",
-        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "05b8d0b9317eedcf",
+        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "5bea842fe3236bac",
         "test/unit/wire_parse/mempool_node_txid.test.js": "7f4c66806bfe01d8",
         "test/unit/wire_parse/mweb_transaction_serialization.test.js": "afa2fc981402504f"
       }
@@ -4617,7 +4658,7 @@
     },
     "test:regression:full": {
       "fileCount": 31,
-      "titleCount": 180,
+      "titleCount": 182,
       "files": {
         "test/regression/bugfix.test.js": "6076549f252b92c9",
         "test/regression/migrate_hints.test.js": "95b9a69144b6d40d",
@@ -4646,7 +4687,7 @@
         "test/unit/remove_obfuscation.test.js": "a02c065b82a3bdf9",
         "test/unit/verify_reorg_retry.test/02_xchain_decoder_verify_reorg_does_not_mistake_a_failed_db_read_for_an_exhausted_table.test.js": "eb458618fc930251",
         "test/unit/verify_reorg_retry.test/04_settle_the_node_tip_before_a_rollback.test.js": "94f602d41143890d",
-        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "05b8d0b9317eedcf",
+        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "5bea842fe3236bac",
         "test/unit/wire_parse/mempool_node_txid.test.js": "7f4c66806bfe01d8",
         "test/unit/wire_parse/mweb_transaction_serialization.test.js": "afa2fc981402504f",
         "test/unit/xchain_block_decoder.test.js": "5972469ed3bacacb"
@@ -4680,8 +4721,8 @@
       }
     },
     "test:unit": {
-      "fileCount": 286,
-      "titleCount": 2531,
+      "fileCount": 290,
+      "titleCount": 2560,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4722,6 +4763,7 @@
         "test/unit/bet_action_gate.test.js": "5aaa005bd6c99496",
         "test/unit/block_fetch_hex_shape.test.js": "e352c77062e75baf",
         "test/unit/block_prev_hash_byte_order.test.js": "2cc5bf1987da3a39",
+        "test/unit/block_requested_hash_integrity.test.js": "a63c68882a4f8117",
         "test/unit/blockchain_connector.test.js": "a6b2950c08ad3319",
         "test/unit/blockchain_connector.test/01_get_block_without_aux_pow.test.js": "0322acbf5111011a",
         "test/unit/blockchain_connector.test/02_blockchain_connector_get_raw_transactions_bounded_concurrency.test.js": "55b018a2603be435",
@@ -4810,6 +4852,7 @@
         "test/unit/dispenser_lifecycle_mirror.test/01_same_block_expiration_edits.test.js": "89157e53e168dd4d",
         "test/unit/dispenser_lifecycle_mirror.test/02_delegated_dispenser_ownership.test.js": "f56486fd8ec9ad87",
         "test/unit/dispenser_lifecycle_mirror.test/03_dispenser_caps_and_expiration_validation.test.js": "067b7da2703912bf",
+        "test/unit/dispenser_lifecycle_mirror.test/04_wire_spelling_conformance.test.js": "d5bd2c67ed9db8d4",
         "test/unit/dispenser_oracle_fee_output.test.js": "d2c2a99f53b6986c",
         "test/unit/dispenser_oracle_fee_output.test/01_set_membership_capture_over_a_sources_open_mode_b_dispensers.test.js": "7ee2a2792a651f8b",
         "test/unit/dispenser_oracle_fee_output.test/02_activation_gate.test.js": "f068ea30d6afb5a5",
@@ -4824,6 +4867,7 @@
         "test/unit/extract_pubkey_p2sh.test.js": "7699bcdf628d92c3",
         "test/unit/fee_destination.test.js": "0c8454135e113a90",
         "test/unit/getmempool_stale_read.test.js": "ca94041e47df3a01",
+        "test/unit/header_only_block_retry.test.js": "924343a5c04aeba1",
         "test/unit/json_rpc_client.test/01_json_rpc_transport.test.js": "a396f6f337dd04f5",
         "test/unit/jsonrpc_body_guard.test.js": "58706b2a54fa0008",
         "test/unit/jsonrpc_method_allowlist.test.js": "446f6ab61df6edfa",
@@ -4886,6 +4930,7 @@
         "test/unit/parse_transaction.test/05_parse_transaction_p2wsh_per_chain_segwit_gate.test.js": "6a95ee16117e8e38",
         "test/unit/parse_transaction.test/06_coinbase_funded_walkback.test.js": "961797ffb4c75ee7",
         "test/unit/parse_transaction.test/07_chunk_marker_read_once.test.js": "20974148f49f2ca5",
+        "test/unit/parse_transaction.test/08_chunk_template_activation.test.js": "db8e7eb16c18efae",
         "test/unit/protocol_constants.test.js": "13584cc3d862a5a2",
         "test/unit/protocol_time.test.js": "8383b3fc6d715636",
         "test/unit/protocol_time_caller_order.test.js": "d18469488f659a45",
@@ -4957,7 +5002,7 @@
         "test/unit/verify_reorg_retry.test/03_reorg_entry_paths_log_at_warn.test.js": "aa473d78908111d8",
         "test/unit/verify_reorg_retry.test/04_settle_the_node_tip_before_a_rollback.test.js": "94f602d41143890d",
         "test/unit/verify_tables_skips_nonsql.test.js": "3abae033a7d98a61",
-        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "05b8d0b9317eedcf",
+        "test/unit/wire_parse/auxpow_stripped_block_integrity.test.js": "5bea842fe3236bac",
         "test/unit/wire_parse/mempool_node_txid.test.js": "7f4c66806bfe01d8",
         "test/unit/wire_parse/mweb_transaction_serialization.test.js": "afa2fc981402504f",
         "test/unit/wire_parse/transaction_parse_conformance.test.js": "bc71a27833d1bfb3",

@@ -228,7 +228,10 @@ describe('a reorg proof wait ends when the next block extends the stored tip', f
         decoder.startBlockIndex = 0
         decoder.blockchainInfoLastBlock = 101
         decoder.fetchBlockHex = async () => '00'
-        decoder.xchainBlockDecoder = { blockFromHex: () => ({ prevHash: Buffer.from(previousHash, 'hex').reverse() }) }
+        decoder.xchainBlockDecoder = { blockFromHex: () => ({
+            prevHash: Buffer.from(previousHash, 'hex').reverse(),
+            transactions: [],
+        }) }
         decoder.connector = { rpcErrors: 0, getBlockHash: async (h) => 'next' + h }
         decoder.db = {
             getBlockByIndex: async (h) => ({ block_index: h, block_hash: storedTip }),

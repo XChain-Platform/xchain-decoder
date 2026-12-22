@@ -235,7 +235,7 @@ function* parseXChainTransaction(transaction, openDispenserAddresses, db, blockH
     let envelopeCarrier = false
     let envelopeCommitTransaction = null
 
-    ;({ dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized } = yield* scanOutputs.call(this, transaction, openDispenserAddresses, nextTxId, firstInputTxId, dispenseOutputs, paymentOutputs, { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized }))
+    ;({ dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized } = yield* scanOutputs.call(this, transaction, openDispenserAddresses, nextTxId, firstInputTxId, dispenseOutputs, paymentOutputs, { dataBuffer, getSource, p2shFundingTxId, otherCarrierRecognized, blockHeight }))
 
     ;({ dataBuffer, p2shFundingTxId, envelopeCarrier, envelopeCommitTransaction } = yield* arbitrateEnvelope.call(this, envelopeActive, envelopeInputs, blockHeight, nextTxId, firstInputTxId, otherCarrierRecognized, { dataBuffer, p2shFundingTxId, envelopeCarrier, envelopeCommitTransaction }))
 

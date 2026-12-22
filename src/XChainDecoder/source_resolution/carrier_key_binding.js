@@ -53,16 +53,24 @@ function revealedCarrierScript(input, carrierType, spentScript){
     return Buffer.from(bitcoin.crypto.sha256(witnessScript)).equals(spentScript.subarray(2, 34)) ? witnessScript : null
 }
 
-// The 20-byte key hash of a chunk-carrier script, exactly as the encoder compiles it
+// The seven elements of a chunk-carrier script, exactly as the encoder compiles it
 // (payload_encodings.js scriptHashPayload): <data> OP_DROP OP_DUP OP_HASH160 <hash>
-// OP_EQUALVERIFY OP_CHECKSIG. Any other script yields null.
-function carrierKeyHash(script){
+// OP_EQUALVERIFY OP_CHECKSIG. Any other script yields null. The data element is not
+// checked: a one-byte push can decompile to an opcode number, and the caller decides
+// what that means.
+function carrierScriptOps(script){
     const ops = script ? decompileToBuffers(script) : null
     const o = bitcoin.opcodes
-    if (!ops || ops.length !== 7 || !Buffer.isBuffer(ops[0])) return null
+    if (!ops || ops.length !== 7) return null
     if (ops[1] !== o.OP_DROP || ops[2] !== o.OP_DUP || ops[3] !== o.OP_HASH160
         || ops[5] !== o.OP_EQUALVERIFY || ops[6] !== o.OP_CHECKSIG) return null
-    return Buffer.isBuffer(ops[4]) && ops[4].length === 20 ? ops[4] : null
+    return Buffer.isBuffer(ops[4]) && ops[4].length === 20 ? ops : null
+}
+
+// The 20-byte key hash of a chunk-carrier script whose data element is bytes, or null.
+function carrierKeyHash(script){
+    const ops = carrierScriptOps(script)
+    return ops && Buffer.isBuffer(ops[0]) ? ops[4] : null
 }
 
 // The key hash a P2PKH or P2WPKH output pays to, or null for any other script.
@@ -216,4 +224,4 @@ function envelopeKeyBindsFunder(revealWitness, spentScript, fundingScript, commi
         Buffer.concat([Buffer.from([parity]), leaf.xonly]))).equals(funderHash))
 }
 
-module.exports = { carrierKeyBindingActive, spentCarrier, carrierBindsFunder, envelopeKeyBindsFunder }
+module.exports = { carrierKeyBindingActive, carrierScriptOps, decompileToBuffers, spentCarrier, carrierBindsFunder, envelopeKeyBindsFunder }

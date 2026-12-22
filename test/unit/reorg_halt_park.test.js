@@ -222,7 +222,7 @@ describe('REORG_HALT call-site coverage', function () {
         })
         let verifyReorgCalls = 0
         decoder.fetchBlockHex = async () => 'deadbeef'
-        decoder.xchainBlockDecoder = { blockFromHex: () => ({ prevHash: Buffer.alloc(32, 0x11) }) }
+        decoder.xchainBlockDecoder = { blockFromHex: () => ({ prevHash: Buffer.alloc(32, 0x11), transactions: [] }) }
         decoder.verifyReorg = async () => { verifyReorgCalls++; throw reorgHaltError('forward refusal') }
         await decoder.start()
         assert.strictEqual(verifyReorgCalls, 1)

@@ -91,8 +91,8 @@ function openDatabaseHandles(){
     // by XChainBlockDecoder), so this can only fire if that module regresses or a stray
     // bitcoinjs-lib copy shadows the patched one; keep the backstop so any such
     // regression is loud at startup rather than a mid-operation fleet halt.
-    // Refuse to start rather than warn. A prevout wire-decode fault now reaches the
-    // retry-then-quarantine ladder instead of the unbounded rpcLookupFailure retry
+    // Refuse to start rather than warn. A prevout wire-decode fault quarantines
+    // its transaction on the first failure, not the unbounded rpcLookupFailure retry
     // (getSourceFromOutput), and quarantine is parity-safe only for a fault that is
     // the SAME on every instance. An inactive patch is ENVIRONMENT-dependent: this
     // instance would quarantine and skip a DOGE transaction every correctly patched

@@ -18,6 +18,9 @@ let axiosStub
 
 // A well-formed block hash: getBlockHash refuses anything that is not 64 hex characters.
 const BLOCK_HASH = '00000000000000000007' + 'a'.repeat(44)
+// An 80-byte zero header and its block hash: getBlock refuses a body for another hash.
+const HEADER_HEX = '00'.repeat(80)
+const HEADER_HASH = '14508459b221041eab257d2baaa7459775ba748246c8403609eb708f0e57e74b'
 
 function registerConnectorHooks() {
     beforeEach(() => {
@@ -206,10 +209,10 @@ describe('BlockchainConnector', () => {
 
     describe('#getBlock()', () => {
         it('should return block hex on success', async () => {
-            axiosStub.resolves({ data: { result: 'deadbeef' } })
+            axiosStub.resolves({ data: { result: HEADER_HEX + '00' } })
 
-            const result = await connector.getBlock('somehash')
-            assert.strictEqual(result, 'deadbeef')
+            const result = await connector.getBlock(HEADER_HASH)
+            assert.strictEqual(result, HEADER_HEX + '00')
         })
 
         it('should request raw hex format by default (hexFormat=true means verbose=false)', async () => {

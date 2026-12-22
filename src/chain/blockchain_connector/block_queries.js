@@ -13,6 +13,7 @@
  ********************************************************************/
 
 const { encodeVarintHex, stripAuxPowFromBlockHex } = require('./auxpow_codec.js')
+const { assertHeaderMatchesHash } = require('../block_hash.js')
 const { attachRpcFields, isWholeHex, malformedHexError } = require('./rpc_helpers.js')
 
 // A block hash as every supported node prints it: 32 bytes of hex, either case.
@@ -132,6 +133,7 @@ module.exports = {
                 throw malformedHexError('getblockheader', blockhash, rawHeader)
             }
             const headerHex = rawHeader.substring(0, HEADER_HEX_LENGTH)
+            assertHeaderMatchesHash(this, 'getblockheader', blockhash, headerHex)
             const verboseBlock = await this.getBlockVerbose(blockhash)
             if (!verboseBlock || !Array.isArray(verboseBlock.tx)) {
                 throw new Error('verbose getblock returned no tx array')

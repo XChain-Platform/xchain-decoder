@@ -20,6 +20,12 @@ const COINBASE_HEX = '0100000001000000000000000000000000000000000000000000000000
 const COINBASE_ROOT = crypto.createHash('sha256')
     .update(crypto.createHash('sha256').update(Buffer.from(COINBASE_HEX, 'hex')).digest()).digest('hex')
 
+// The hash a node files a block under: its 80-byte header, double hashed and reversed.
+function headerHash(blockHex) {
+    const once = crypto.createHash('sha256').update(Buffer.from(blockHex.slice(0, 160), 'hex')).digest()
+    return crypto.createHash('sha256').update(once).digest().reverse().toString('hex')
+}
+
 let connector
 let axiosStub
 
@@ -52,7 +58,7 @@ describe('BlockchainConnector', () => {
             axiosStub.onCall(0).resolves({ data: { result: auxPowHeader } }) // getBlockHeader
             axiosStub.onCall(1).resolves({ data: { result: fullBlockHex } })  // getBlock
 
-            const result = await connector.getBlockWithoutAuxPow('hash')
+            const result = await connector.getBlockWithoutAuxPow(headerHash(fullBlockHex))
 
             // Result should be first 160 chars + body (without the 40 AuxPoW chars)
             assert.strictEqual(result.length, 160 + blockBody.length)
@@ -66,7 +72,7 @@ describe('BlockchainConnector', () => {
             axiosStub.onCall(0).resolves({ data: { result: standardHeader } })
             axiosStub.onCall(1).resolves({ data: { result: blockHex } })
 
-            const result = await connector.getBlockWithoutAuxPow('hash')
+            const result = await connector.getBlockWithoutAuxPow(headerHash(blockHex))
             assert.strictEqual(result, blockHex)
         })
 
@@ -98,16 +104,16 @@ describe('BlockchainConnector', () => {
 describe('getBlockWithoutAuxPow malformed RPC results', () => {
     registerConnectorHooks()
     for (const sample of [
-        { label: 'object header', header: {}, block: 'aa' },
+        { label: 'object header', header: {}, block: 'aa'.repeat(80) },
         { label: 'numeric block', header: 'aa', block: 12345 },
         { label: 'non-hex block', header: 'aa', block: 'zz' },
-        { label: 'odd-length header', header: 'abc', block: 'aa' },
+        { label: 'odd-length header', header: 'abc', block: 'aa'.repeat(80) },
     ]) {
         it('rejects a malformed ' + sample.label + ' as an untagged RPC fault', async () => {
             axiosStub.onCall(0).resolves({ data: { result: sample.header } })
             axiosStub.onCall(1).resolves({ data: { result: sample.block } })
             const before = connector.rpcErrors
-            await assert.rejects(() => connector.getBlockWithoutAuxPow('hash'), err => {
+            await assert.rejects(() => connector.getBlockWithoutAuxPow(headerHash('aa'.repeat(80))), err => {
                 assert.strictEqual(err.auxPowParseFailure, undefined)
                 assert.match(err.message, /returned malformed block hex/)
                 return true
@@ -155,7 +161,7 @@ describe('BlockchainConnector', () => {
             axiosStub.onCall(0).resolves({ data: { result: fullHeaderHex } })  // getBlockHeader
             axiosStub.onCall(1).resolves({ data: { result: fullBlockHex  } })  // getBlock
 
-            const stripped = await connector.getBlockWithoutAuxPow('doge-mainnet-block-hash')
+            const stripped = await connector.getBlockWithoutAuxPow(headerHash(fullBlockHex))
 
             // After stripping, the AuxPoW section between the header and the tx varint is gone
             // Strip should remove exactly AUX_POW_HEX.length chars at offset 160
@@ -213,7 +219,7 @@ describe('BlockchainConnector', () => {
             axiosStub.onCall(0).resolves({ data: { result: headerHex    } })  // getBlockHeader (160 chars)
             axiosStub.onCall(1).resolves({ data: { result: fullBlockHex } })  // getBlock
 
-            const stripped = await connector.getBlockWithoutAuxPow('doge-114-block-hash')
+            const stripped = await connector.getBlockWithoutAuxPow(headerHash(fullBlockHex))
 
             const expectedStripped = BASE_HEADER_HEX + N_TX_VARINT + COINBASE_TX_HEX
             assert.strictEqual(stripped, expectedStripped, 'structural-parse path must strip AuxPoW when getblockheader returns only 160 hex chars')
