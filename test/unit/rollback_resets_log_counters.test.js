@@ -63,14 +63,25 @@ describe('rollback zeroes the loop log counters', () => {
     const loop = dirtyLoop()
     const decoder = stubThis([])
     let slept = false
+    let releasedAbove = null
     decoder.sleep = async () => { slept = true }
+    decoder.mempoolTxids = new Set(['returned-by-reorg'])
+    decoder.mempoolLastReconcileAt = 123
+    decoder.mempoolDb = {
+      releaseConfirmedMempoolTransactionsAbove: (height) => { releasedAbove = height }
+    }
     await rederiveAfterRollback.call(decoder, loop)
     assertZeroed(loop)
     assert.strictEqual(loop.lastProcessedBlockIndex, 42)
     assert.strictEqual(loop.lastProcessedTxIndex, 1000)
     assert.strictEqual(slept, false)
+    assert.strictEqual(releasedAbove, 42)
+    assert.strictEqual(decoder.mempoolTxids, null)
+    assert.strictEqual(decoder.mempoolLastReconcileAt, 0)
   })
+})
 
+describe('rollback parking zeroes the loop log counters', () => {
   it('leaveReorgHaltPark zeroes all counters on resume', async () => {
     const loop = dirtyLoop()
     await leaveReorgHaltPark.call(stubThis([]), loop)
@@ -83,7 +94,9 @@ describe('rollback zeroes the loop log counters', () => {
     await parkOrRethrow.call(stubThis([]), Object.assign(new Error('halt'), { reorgHalt: true, resetOnly: true }), loop)
     assertZeroed(loop)
   })
+})
 
+describe('rollback counter invariants', () => {
   it('a block parsed after a rollback starts its counts from zero', async () => {
     const loop = dirtyLoop()
     await resetAfterRollback.call(stubThis([]), loop)

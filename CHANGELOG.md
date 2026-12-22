@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.11] - 2026-12-22
+
+### Changed
+
+- Poll mempool transaction ids every five seconds while keeping the full database reconciliation on its one-minute cadence.
+- Refresh the shared `getmempool` API snapshot after one second.
+- Defer the check that every fetched block is the block requested to the next release, with its tracker and documentation twins.
+
 ## [1.0.5] - 2026-12-17
 
 ### Fixed

@@ -347,6 +347,14 @@
       "XChainDecoder#removeObfuscation() should return null for null input",
       "XChainDecoder#removeObfuscation() should return null for undefined input"
     ],
+    "0fe70e4a11c72d06": [
+      "rollback counter invariants a block parsed after a rollback starts its counts from zero",
+      "rollback counter invariants keeps rollback cursor re-derivation in the shared helper",
+      "rollback parking zeroes the loop log counters leaveReorgHaltPark zeroes all counters on resume",
+      "rollback parking zeroes the loop log counters parkOrRethrow zeroes all counters when parking on a halt",
+      "rollback zeroes the loop log counters rederiveAfterRollback resets without adding a retry pause",
+      "rollback zeroes the loop log counters resetAfterRollback zeroes all counters and re-derives the cursors"
+    ],
     "0ff4a6b2d73188f5": [
       "Database#isThereADispenserForAddress() returns false on query error",
       "Database#isThereADispenserForAddress() returns false when dispensers_count === 0",
@@ -1667,14 +1675,6 @@
       "a restart on a halted database parks unless it reads no rolled-back block above the tip rejects startup before cursor reads when the migration pass skipped its lock",
       "a restart on a halted database parks unless it reads no rolled-back block above the tip surfaces a migration failure without replacing it with the lock error"
     ],
-    "5cfed9e3a4b47dd7": [
-      "rollback zeroes the loop log counters a block parsed after a rollback starts its counts from zero",
-      "rollback zeroes the loop log counters keeps rollback cursor re-derivation in the shared helper",
-      "rollback zeroes the loop log counters leaveReorgHaltPark zeroes all counters on resume",
-      "rollback zeroes the loop log counters parkOrRethrow zeroes all counters when parking on a halt",
-      "rollback zeroes the loop log counters rederiveAfterRollback resets without adding a retry pause",
-      "rollback zeroes the loop log counters resetAfterRollback zeroes all counters and re-derives the cursors"
-    ],
     "5d7a78d030197111": [
       "Database#hasDispenserTransactions() probes BOTH the top-level and the batch-carried shape",
       "Database#hasDispenserTransactions() sees a dispenser opened after the first sub-command of a BATCH",
@@ -2008,6 +2008,23 @@
       "Boundary: AES-128-CTR Deobfuscation (D-1 through D-7) [REGRESSION P0] R-DEC-004 D-1: should handle empty buffer without crash",
       "Boundary: AES-128-CTR Deobfuscation (D-1 through D-7) [REGRESSION P0] R-DEC-005 D-6: should decrypt with all-zero txid (valid AES key/IV)",
       "Boundary: AES-128-CTR Deobfuscation (D-1 through D-7) [REGRESSION P0] R-DEC-005 D-7: should decrypt with all-f txid (valid AES key/IV)"
+    ],
+    "721c938130eb1067": [
+      "getmempool default cache cadence keeps burst protection while refreshing after one second",
+      "incremental mempool arrival polling does no inserts or deletes when the node snapshot is unchanged",
+      "incremental mempool arrival polling inserts a new txid within one fast tick",
+      "incremental mempool database delete deletes only the supplied hashes and releases its connection",
+      "incremental mempool polling guards does not start or continue a poll while parked on a reorg halt",
+      "incremental mempool polling guards keeps the existing guard and skips a malformed getrawmempool answer",
+      "incremental mempool reconciliation anchors reconciliation cadence at pass start",
+      "incremental mempool reconciliation uses the reconciler to repair database drift missed by fast snapshots",
+      "incremental mempool retry polling keeps the prior snapshot and retries a failed departure delete",
+      "incremental mempool retry polling retries a failed arrival on the next fast tick",
+      "incremental mempool serialization and departures deletes only a txid that left the node mempool",
+      "incremental mempool serialization and departures shares one in-flight cycle across concurrent tick and reconcile attempts",
+      "incremental mempool snapshot scaling does no database work for an unchanged 110,000-id snapshot",
+      "incremental mempool snapshot scaling fetches a flood of arrivals in bounded mempool batches",
+      "mempool interval validation accepts scheduler-safe positive integers and rejects unsafe values"
     ],
     "72a971c9a8d36046": [
       "BATCH dispenser registration the money-bearing end: payments to a batch-created dispenser a top-level create captures the same way, on both sides of the gate",
@@ -4073,8 +4090,8 @@
   },
   "scripts": {
     "test": {
-      "fileCount": 285,
-      "titleCount": 2516,
+      "fileCount": 286,
+      "titleCount": 2531,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4226,6 +4243,7 @@
         "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
+        "test/unit/mempool_fast_poll.test.js": "721c938130eb1067",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",
         "test/unit/mempool_isolation.test.js": "4223f81e9f105e21",
         "test/unit/mempool_payload_representation.test.js": "7f339cce97ef3d87",
@@ -4304,7 +4322,7 @@
         "test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js": "105d30d13fc473e0",
         "test/unit/reorg_table_coverage.test.js": "8d1ac41b3c8d3fc3",
         "test/unit/repo/fixture_ports.test.js": "dc378898866ff01a",
-        "test/unit/rollback_resets_log_counters.test.js": "5cfed9e3a4b47dd7",
+        "test/unit/rollback_resets_log_counters.test.js": "0fe70e4a11c72d06",
         "test/unit/roundtrip.test.js": "3a9ba496f492beac",
         "test/unit/roundtrip_conformance.test.js": "99f5849afe3a05b0",
         "test/unit/roundtrip_conformance.test/01_stored_record_invariants.test.js": "6493fa1a8a127b37",
@@ -4662,8 +4680,8 @@
       }
     },
     "test:unit": {
-      "fileCount": 285,
-      "titleCount": 2516,
+      "fileCount": 286,
+      "titleCount": 2531,
       "files": {
         "test/unit/action_manifest_conformance.test.js": "3e1e7599837cbf70",
         "test/unit/alias_expansion_boundary.test.js": "7a5cec648390c3a0",
@@ -4815,6 +4833,7 @@
         "test/unit/log_field.test/03_decoder_log_field_source_scan.test.js": "5cbc3c828547bbdb",
         "test/unit/mempool_api_surface.test.js": "3e9a24b03ca94279",
         "test/unit/mempool_block_prune.test.js": "7339f10fbc068b51",
+        "test/unit/mempool_fast_poll.test.js": "721c938130eb1067",
         "test/unit/mempool_first_seen_datetime.test.js": "dde536d960f1a1a5",
         "test/unit/mempool_isolation.test.js": "4223f81e9f105e21",
         "test/unit/mempool_payload_representation.test.js": "7f339cce97ef3d87",
@@ -4893,7 +4912,7 @@
         "test/unit/reorg_recovery.test/05_reorg_wait_surface.test.js": "105d30d13fc473e0",
         "test/unit/reorg_table_coverage.test.js": "8d1ac41b3c8d3fc3",
         "test/unit/repo/fixture_ports.test.js": "dc378898866ff01a",
-        "test/unit/rollback_resets_log_counters.test.js": "5cfed9e3a4b47dd7",
+        "test/unit/rollback_resets_log_counters.test.js": "0fe70e4a11c72d06",
         "test/unit/roundtrip.test.js": "3a9ba496f492beac",
         "test/unit/roundtrip_conformance.test.js": "99f5849afe3a05b0",
         "test/unit/roundtrip_conformance.test/01_stored_record_invariants.test.js": "6493fa1a8a127b37",

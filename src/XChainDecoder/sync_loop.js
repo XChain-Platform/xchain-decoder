@@ -19,7 +19,7 @@
  ********************************************************************/
 
 const { format: formatLogLine } = require('node:util')
-const { logger, CHECK_BLOCK_DELAY_MS, MEMPOOL_INTERVAL, REORG_HALT_PARK_TICK_MS } = require('./constants.js')
+const { logger, CHECK_BLOCK_DELAY_MS, MEMPOOL_FAST_INTERVAL_MS, REORG_HALT_PARK_TICK_MS } = require('./constants.js')
 const { readRolledBackAboveTip } = require('./reorg_halt.js')
 
 // Publish the current proof wait without resetting its start time on every poll.
@@ -58,6 +58,13 @@ function resetBatchCounters(loop){
 async function rederiveAfterRollback(loop){
     loop.lastProcessedBlockIndex = this.lastProcessedBlockIndex = Math.max(await this.db.getLastBlockIndex(), this.startBlockIndex - 1)
     loop.lastProcessedTxIndex = await this.db.getLastTxIndex()
+    if (this.mempoolDb && typeof this.mempoolDb.releaseConfirmedMempoolTransactionsAbove === 'function'){
+        this.mempoolDb.releaseConfirmedMempoolTransactionsAbove(loop.lastProcessedBlockIndex)
+    }
+    // Force the first post-rollback poll through the authoritative SQL diff. A tx
+    // that returned to the node mempool must not remain hidden by the old snapshot.
+    this.mempoolTxids = null
+    this.mempoolLastReconcileAt = 0
     resetBatchCounters(loop)
 }
 
@@ -196,7 +203,7 @@ async function waitAtTip(loop){
         this.updateMempool().catch(err => logger.error(formatLogLine('[updateMempool] unhandled error:', err)))
         this.mempoolInterval = setInterval(() => {
             this.updateMempool().catch(err => logger.error(formatLogLine('[updateMempool] unhandled error:', err)))
-        }, MEMPOOL_INTERVAL)
+        }, MEMPOOL_FAST_INTERVAL_MS)
     }
 
     // Equal-height tip-replacement check: if the node swapped its tip

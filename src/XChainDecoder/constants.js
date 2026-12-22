@@ -31,7 +31,21 @@ const BLOCKCHAIN_INFO_REFRESH_MS = 30000 //Re-poll the node tip at least this of
 // (the only lag input the bootstrap gate reads) is cached-tip minus processed, so a tip cached for
 // the full 30 s window hides a block burst and under-reports the true gap.
 const BLOCKCHAIN_INFO_BEHIND_REFRESH_MS = 1000
-const MEMPOOL_INTERVAL = 60000 //60 seconds between mempool checks
+
+const MAX_TIMER_INTERVAL_MS = 2147483647
+
+function positiveInterval(value, fallback){
+    const parsed = Number(value)
+    return Number.isSafeInteger(parsed) && parsed > 0 && parsed <= MAX_TIMER_INTERVAL_MS
+        ? parsed
+        : fallback
+}
+
+// Poll the node frequently for txid changes, but reserve the full SQL anti-join for
+// the slower reconciliation cadence. Setting both values to 60000 restores the
+// former one-full-reconcile-per-minute behaviour.
+const MEMPOOL_FAST_INTERVAL_MS = positiveInterval(config.MEMPOOL_FAST_INTERVAL_MS, 5000)
+const MEMPOOL_RECONCILE_INTERVAL_MS = positiveInterval(config.MEMPOOL_RECONCILE_INTERVAL_MS, 60000)
 // A node tip below the stored tip, or a different block at the stored height, is acted
 // on only once two readings TIP_SETTLE_DELAY_MS apart agree; a reading that keeps
 // changing for TIP_SETTLE_MAX_READS re-reads ends the pass with nothing deleted. One
@@ -180,12 +194,14 @@ const COINBASE_PREV_TXID = '0'.repeat(64)
 const AUXPOW_REASSEMBLE_AFTER = 5
 module.exports = {
     logger,
+    positiveInterval,
     strictTextDecoder,
     lenientTextDecoder,
     CHECK_BLOCK_DELAY_MS,
     BLOCKCHAIN_INFO_REFRESH_MS,
     BLOCKCHAIN_INFO_BEHIND_REFRESH_MS,
-    MEMPOOL_INTERVAL,
+    MEMPOOL_FAST_INTERVAL_MS,
+    MEMPOOL_RECONCILE_INTERVAL_MS,
     TIP_SETTLE_DELAY_MS,
     TIP_SETTLE_MAX_READS,
     REORG_HALT_PROBE_INTERVAL_MS,

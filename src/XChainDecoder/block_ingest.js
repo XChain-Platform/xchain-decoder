@@ -216,7 +216,7 @@ async function pruneConfirmedFromMempool(loop, stored, block, nextBlockHeight){
     const hashes = loop.mempoolPruneHashes
     loop.mempoolPruneHashes = null
     try {
-        await mempoolDb.deleteConfirmedMempoolTransactions(hashes)
+        await mempoolDb.deleteConfirmedMempoolTransactions(hashes, nextBlockHeight)
     } catch (err) {
         // The DB method never throws; a stand-in that does must not stop the block loop.
         logger.warn(formatLogLine('Mempool prune after block ' + nextBlockHeight + ' failed:', err))
